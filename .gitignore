@@ -1,3 +1,13 @@
+# Dependencies & build output
 node_modules/
-.env
 dist/
+
+# Secrets & environment variables
+.env
+.env.*
+
+# macOS & editor files
+.DS_Store
+
+# Local test receipts (keep private data out of GitHub)
+sample-receipt.*
