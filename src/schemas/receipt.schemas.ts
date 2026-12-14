@@ -33,3 +33,14 @@ export class AppError extends Error {
     this.name = "AppError";
   }
 }
+
+// Append to src/schemas/receipt.schemas.ts
+
+export const askRequestSchema = z.object({
+  question: z
+    .string()
+    .trim()
+    .min(3, "Question must be at least 3 characters long"),
+});
+
+export type AskRequest = z.infer<typeof askRequestSchema>;
