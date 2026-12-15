@@ -1,14 +1,11 @@
 import {
-  GoogleGenAI,
   Type,
   type Content,
   type FunctionDeclaration,
   type Part,
 } from "@google/genai";
+import { generateContentResilient } from "../lib/gemini-client";
 import { AppError, type Receipt } from "../schemas/receipt.schemas";
-
-const ai = new GoogleGenAI({});
-const MODEL = "gemini-3.5-flash-lite";
 
 // Private module state (not exported directly—accessed via helper functions)
 const monthlyBudgets: Record<string, number> = {
@@ -101,10 +98,15 @@ Choose the best matching budget category (groceries, dining, or transport), log 
   const history: Content[] = [{ role: "user", parts: [{ text: prompt }] }];
 
   for (let turn = 1; turn <= 5; turn++) {
-    const response = await ai.models.generateContent({
-      model: MODEL,
+    const response = await generateContentResilient({
+      operation: `budget.logReceipt.turn${turn}`,
+      models: ["gemini-3.5-flash-lite", "gemini-2.5-flash"],
+      timeoutMs: 10_000,
       contents: history,
-      config: { tools: [{ functionDeclarations: budgetTools }] },
+      config: {
+        temperature: 0.2,
+        tools: [{ functionDeclarations: budgetTools }],
+      },
     });
 
     const calls = response.functionCalls;

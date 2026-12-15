@@ -1,4 +1,5 @@
-import { GoogleGenAI, Type } from "@google/genai";
+import { Type } from "@google/genai";
+import { generateContentResilient } from "../lib/gemini-client";
 import {
   AppError,
   receiptSchema,
@@ -6,38 +7,43 @@ import {
   type ScanRequest,
 } from "../schemas/receipt.schemas";
 
-const ai = new GoogleGenAI({});
-const MODEL = "gemini-3.5-flash-lite";
+const EXTRACTION_PROMPT =
+  "Extract the merchant name, every purchased line item with price, and the final total from this receipt image. Include discounts or coupons as line items with a negative price (e.g., -2.00).";
 
-export async function extractReceipt(input: ScanRequest): Promise<Receipt> {
-  const response = await ai.models.generateContent({
-    model: MODEL,
-    contents: [
-      { inlineData: { data: input.imageBase64, mimeType: input.mimeType } },
-      "Extract the merchant name, every purchased line item with price, and the final total from this receipt image. Include discounts or coupons as line items with a negative price (e.g., -2.00).",
-    ],
-    config: {
-      temperature: 0,
-      responseMimeType: "application/json",
-      responseSchema: {
+const receiptResponseJsonSchema = {
+  type: Type.OBJECT,
+  properties: {
+    merchant: { type: Type.STRING },
+    items: {
+      type: Type.ARRAY,
+      items: {
         type: Type.OBJECT,
         properties: {
-          merchant: { type: Type.STRING },
-          items: {
-            type: Type.ARRAY,
-            items: {
-              type: Type.OBJECT,
-              properties: {
-                name: { type: Type.STRING },
-                price: { type: Type.NUMBER },
-              },
-              required: ["name", "price"],
-            },
-          },
-          total: { type: Type.NUMBER },
+          name: { type: Type.STRING },
+          price: { type: Type.NUMBER },
         },
-        required: ["merchant", "items", "total"],
+        required: ["name", "price"],
       },
+    },
+    total: { type: Type.NUMBER },
+  },
+  required: ["merchant", "items", "total"],
+};
+
+export async function extractReceipt(input: ScanRequest): Promise<Receipt> {
+  const response = await generateContentResilient({
+    operation: "vision.extractReceipt",
+    models: ["gemini-3.5-flash-lite", "gemini-2.5-flash"],
+    timeoutMs: 15_000,
+    maxRetriesPerModel: 2,
+    contents: [
+      { inlineData: { data: input.imageBase64, mimeType: input.mimeType } },
+      EXTRACTION_PROMPT,
+    ],
+    config: {
+      temperature: 0.1,
+      responseMimeType: "application/json",
+      responseSchema: receiptResponseJsonSchema,
     },
   });
 
@@ -45,7 +51,14 @@ export async function extractReceipt(input: ScanRequest): Promise<Receipt> {
     throw new AppError(502, "Empty response from Gemini Vision");
   }
 
-  const parsed = receiptSchema.safeParse(JSON.parse(response.text));
+  let rawJson: unknown;
+  try {
+    rawJson = JSON.parse(response.text);
+  } catch {
+    throw new AppError(502, "Malformed JSON returned from Gemini Vision");
+  }
+
+  const parsed = receiptSchema.safeParse(rawJson);
   if (!parsed.success) {
     throw new AppError(502, "Model output failed receipt schema validation");
   }

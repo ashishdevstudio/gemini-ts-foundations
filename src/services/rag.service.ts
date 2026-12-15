@@ -1,9 +1,8 @@
-import { GoogleGenAI } from "@google/genai";
+import {
+  embedContentResilient,
+  generateContentResilient,
+} from "../lib/gemini-client";
 import type { Receipt } from "../schemas/receipt.schemas";
-
-const ai = new GoogleGenAI({});
-const EMBEDDING_MODEL = "gemini-embedding-001";
-const GENERATION_MODEL = "gemini-3.5-flash-lite";
 
 interface IndexedReceipt {
   id: string;
@@ -43,17 +42,20 @@ async function embedText(
   text: string,
   taskType: "RETRIEVAL_DOCUMENT" | "RETRIEVAL_QUERY",
 ): Promise<number[]> {
-  const response = await ai.models.embedContent({
-    model: EMBEDDING_MODEL,
+  const [values] = await embedContentResilient({
+    operation:
+      taskType === "RETRIEVAL_DOCUMENT"
+        ? "rag.embedDocument"
+        : "rag.embedQuery",
     contents: text,
+    timeoutMs: 8_000,
     config: {
       taskType,
       outputDimensionality: 768,
     },
   });
 
-  const values = response.embeddings?.[0]?.values;
-  if (!values) {
+  if (!values || values.length === 0) {
     throw new Error("No embedding values returned from Gemini");
   }
   return values;
@@ -128,8 +130,10 @@ export async function askReceipts(
     )
     .join("\n");
 
-  const response = await ai.models.generateContent({
-    model: GENERATION_MODEL,
+  const response = await generateContentResilient({
+    operation: "rag.askReceipts",
+    models: ["gemini-3.5-flash-lite", "gemini-2.5-flash"],
+    timeoutMs: 10_000,
     contents: `Retrieved Receipts:\n${contextBlock}\n\nUser Question: ${question}`,
     config: {
       temperature: 0,

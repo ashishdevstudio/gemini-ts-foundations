@@ -1,8 +1,5 @@
 import "dotenv/config";
-import { GoogleGenAI } from "@google/genai";
-
-const ai = new GoogleGenAI({});
-const EMBEDDING_MODEL = "gemini-embedding-001";
+import { embedContentResilient } from "./lib/gemini-client";
 
 interface IndexedReceipt {
   id: string;
@@ -15,8 +12,11 @@ async function embedText(
   text: string,
   taskType: "RETRIEVAL_DOCUMENT" | "RETRIEVAL_QUERY",
 ): Promise<number[]> {
-  const response = await ai.models.embedContent({
-    model: EMBEDDING_MODEL,
+  const [values] = await embedContentResilient({
+    operation:
+      taskType === "RETRIEVAL_DOCUMENT"
+        ? "rag.embedDocument"
+        : "rag.embedQuery",
     contents: text,
     config: {
       taskType,
@@ -24,8 +24,7 @@ async function embedText(
     },
   });
 
-  const values = response.embeddings?.[0]?.values;
-  if (!values) {
+  if (!values || values.length === 0) {
     throw new Error("No embedding values returned from Gemini");
   }
   return values;

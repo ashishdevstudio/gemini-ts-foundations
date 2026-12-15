@@ -1,10 +1,10 @@
 {
-  "timestamp": "2026-12-15T07:11:56.590Z",
+  "timestamp": "2026-12-15T12:21:07.580Z",
   "totalReceipts": 12,
   "compositeAccuracyPct": 100,
   "merchantAccuracyPct": 100,
   "exactTotalAccuracyPct": 100,
-  "avgLatencyMs": 2827,
+  "avgLatencyMs": 1871,
   "results": [
     {
       "id": "rec_01",
@@ -15,7 +15,7 @@
       "itemsMatched": 3,
       "itemsExpected": 3,
       "compositeScore": 100,
-      "latencyMs": 3155
+      "latencyMs": 2632
     },
     {
       "id": "rec_02",
@@ -26,7 +26,7 @@
       "itemsMatched": 3,
       "itemsExpected": 3,
       "compositeScore": 100,
-      "latencyMs": 4191
+      "latencyMs": 2359
     },
     {
       "id": "rec_03",
@@ -37,7 +37,7 @@
       "itemsMatched": 5,
       "itemsExpected": 5,
       "compositeScore": 100,
-      "latencyMs": 1570
+      "latencyMs": 1753
     },
     {
       "id": "rec_04",
@@ -48,7 +48,7 @@
       "itemsMatched": 3,
       "itemsExpected": 3,
       "compositeScore": 100,
-      "latencyMs": 3918
+      "latencyMs": 2450
     },
     {
       "id": "rec_05",
@@ -59,7 +59,7 @@
       "itemsMatched": 4,
       "itemsExpected": 4,
       "compositeScore": 100,
-      "latencyMs": 1586
+      "latencyMs": 1704
     },
     {
       "id": "rec_06",
@@ -70,7 +70,7 @@
       "itemsMatched": 2,
       "itemsExpected": 2,
       "compositeScore": 100,
-      "latencyMs": 2111
+      "latencyMs": 1869
     },
     {
       "id": "rec_07",
@@ -81,7 +81,7 @@
       "itemsMatched": 3,
       "itemsExpected": 3,
       "compositeScore": 100,
-      "latencyMs": 5142
+      "latencyMs": 1508
     },
     {
       "id": "rec_08",
@@ -92,7 +92,7 @@
       "itemsMatched": 2,
       "itemsExpected": 2,
       "compositeScore": 100,
-      "latencyMs": 2036
+      "latencyMs": 1463
     },
     {
       "id": "rec_09",
@@ -103,7 +103,7 @@
       "itemsMatched": 3,
       "itemsExpected": 3,
       "compositeScore": 100,
-      "latencyMs": 3796
+      "latencyMs": 1633
     },
     {
       "id": "rec_10",
@@ -114,7 +114,7 @@
       "itemsMatched": 2,
       "itemsExpected": 2,
       "compositeScore": 100,
-      "latencyMs": 2030
+      "latencyMs": 1332
     },
     {
       "id": "rec_11",
@@ -125,7 +125,7 @@
       "itemsMatched": 1,
       "itemsExpected": 1,
       "compositeScore": 100,
-      "latencyMs": 2777
+      "latencyMs": 1735
     },
     {
       "id": "rec_12",
@@ -136,7 +136,7 @@
       "itemsMatched": 3,
       "itemsExpected": 3,
       "compositeScore": 100,
-      "latencyMs": 1616
+      "latencyMs": 2008
     }
   ]
 }
