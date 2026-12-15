@@ -1,0 +1,282 @@
+[
+  {
+    "id": "rec_01",
+    "description": "Real repair shop receipt (sample-receipt.jpg)",
+    "imageFile": "rec_01.jpg",
+    "mimeType": "image/jpeg",
+    "expected": {
+      "merchant": "East Repair Inc.",
+      "items": [
+        {
+          "name": "Front and rear brake cables",
+          "price": 100
+        },
+        {
+          "name": "New set of pedal arms",
+          "price": 30
+        },
+        {
+          "name": "Labor 3hrs",
+          "price": 15
+        }
+      ],
+      "total": 154.06
+    }
+  },
+  {
+    "id": "rec_02",
+    "description": "Coffee shop with tax and tip",
+    "imageFile": "rec_02.png",
+    "mimeType": "image/png",
+    "expected": {
+      "merchant": "Blue Bottle Coffee",
+      "items": [
+        {
+          "name": "Gibraltar Coffee",
+          "price": 4.5
+        },
+        {
+          "name": "Almond Croissant",
+          "price": 5.25
+        },
+        {
+          "name": "Matcha Latte",
+          "price": 6
+        }
+      ],
+      "total": 19.11
+    }
+  },
+  {
+    "id": "rec_03",
+    "description": "Grocery receipt with multi-item produce",
+    "imageFile": "rec_03.png",
+    "mimeType": "image/png",
+    "expected": {
+      "merchant": "Trader Joe's",
+      "items": [
+        {
+          "name": "Organic Bananas",
+          "price": 1.99
+        },
+        {
+          "name": "Sourdough Boule",
+          "price": 4.49
+        },
+        {
+          "name": "Avocados Hass 4ct",
+          "price": 5.99
+        },
+        {
+          "name": "Extra Virgin Olive Oil",
+          "price": 9.99
+        },
+        {
+          "name": "Greek Yogurt Plain",
+          "price": 3.79
+        }
+      ],
+      "total": 26.25
+    }
+  },
+  {
+    "id": "rec_04",
+    "description": "Pharmacy receipt with coupon discount",
+    "imageFile": "rec_04.png",
+    "mimeType": "image/png",
+    "expected": {
+      "merchant": "CVS Pharmacy",
+      "items": [
+        {
+          "name": "Ibuprofen 200mg 100ct",
+          "price": 11.49
+        },
+        {
+          "name": "Band-Aid Flexible 30ct",
+          "price": 4.79
+        },
+        {
+          "name": "ExtraCare Coupon",
+          "price": -2
+        }
+      ],
+      "total": 15.49
+    }
+  },
+  {
+    "id": "rec_05",
+    "description": "Hardware store supplies",
+    "imageFile": "rec_05.png",
+    "mimeType": "image/png",
+    "expected": {
+      "merchant": "Ace Hardware",
+      "items": [
+        {
+          "name": "Wood Screws 1lb Box",
+          "price": 8.99
+        },
+        {
+          "name": "Painter's Tape 2in",
+          "price": 6.49
+        },
+        {
+          "name": "9in Roller Frame",
+          "price": 7.99
+        },
+        {
+          "name": "LED Bulbs 4-Pack",
+          "price": 12.99
+        }
+      ],
+      "total": 39.6
+    }
+  },
+  {
+    "id": "rec_06",
+    "description": "Fuel station receipt",
+    "imageFile": "rec_06.png",
+    "mimeType": "image/png",
+    "expected": {
+      "merchant": "Shell Service Station",
+      "items": [
+        {
+          "name": "Unleaded Fuel 11.42 Gal",
+          "price": 46.82
+        },
+        {
+          "name": "Car Wash Basic",
+          "price": 8
+        }
+      ],
+      "total": 54.82
+    }
+  },
+  {
+    "id": "rec_07",
+    "description": "Dinner restaurant bill with gratuity",
+    "imageFile": "rec_07.png",
+    "mimeType": "image/png",
+    "expected": {
+      "merchant": "Osteria Bella",
+      "items": [
+        {
+          "name": "Margherita Pizza",
+          "price": 18
+        },
+        {
+          "name": "Rigatoni Bolognese",
+          "price": 22.5
+        },
+        {
+          "name": "Tiramisu",
+          "price": 10
+        }
+      ],
+      "total": 64.92
+    }
+  },
+  {
+    "id": "rec_08",
+    "description": "Bookstore purchase",
+    "imageFile": "rec_08.png",
+    "mimeType": "image/png",
+    "expected": {
+      "merchant": "City Lights Booksellers",
+      "items": [
+        {
+          "name": "Designing Data-Intensive",
+          "price": 44.99
+        },
+        {
+          "name": "Clean Architecture",
+          "price": 34.5
+        }
+      ],
+      "total": 86.35
+    }
+  },
+  {
+    "id": "rec_09",
+    "description": "Electronics cables and adapter",
+    "imageFile": "rec_09.png",
+    "mimeType": "image/png",
+    "expected": {
+      "merchant": "Best Buy",
+      "items": [
+        {
+          "name": "USB-C Braided Cable 6ft",
+          "price": 19.99
+        },
+        {
+          "name": "65W GaN Wall Charger",
+          "price": 39.99
+        },
+        {
+          "name": "HDMI 2.1 Cable",
+          "price": 14.99
+        }
+      ],
+      "total": 81.44
+    }
+  },
+  {
+    "id": "rec_10",
+    "description": "Transit / commuter pass reload",
+    "imageFile": "rec_10.png",
+    "mimeType": "image/png",
+    "expected": {
+      "merchant": "Metro Transit Kiosk",
+      "items": [
+        {
+          "name": "Monthly Clipper Pass",
+          "price": 81
+        },
+        {
+          "name": "New Card Fee",
+          "price": 3
+        }
+      ],
+      "total": 84
+    }
+  },
+  {
+    "id": "rec_11",
+    "description": "Bakery single-item receipt",
+    "imageFile": "rec_11.png",
+    "mimeType": "image/png",
+    "expected": {
+      "merchant": "Tartine Bakery",
+      "items": [
+        {
+          "name": "Country Loaf",
+          "price": 12.5
+        }
+      ],
+      "total": 12.5
+    }
+  },
+  {
+    "id": "rec_12",
+    "description": "Pet supply store with tax",
+    "imageFile": "rec_12.png",
+    "mimeType": "image/png",
+    "expected": {
+      "merchant": "Petco Animal Supplies",
+      "items": [
+        {
+          "name": "Grain-Free Dog Kibble 5lb",
+          "price": 24.99
+        },
+        {
+          "name": "Squeaky Rope Toy",
+          "price": 7.49
+        },
+        {
+          "name": "Dental Chews 12pk",
+          "price": 11.99
+        }
+      ],
+      "total": 48.31
+    }
+  }
+]

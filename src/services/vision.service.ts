@@ -14,7 +14,7 @@ export async function extractReceipt(input: ScanRequest): Promise<Receipt> {
     model: MODEL,
     contents: [
       { inlineData: { data: input.imageBase64, mimeType: input.mimeType } },
-      "Extract the merchant name, every purchased line item with price, and the final total from this receipt image.",
+      "Extract the merchant name, every purchased line item with price, and the final total from this receipt image. Include discounts or coupons as line items with a negative price (e.g., -2.00).",
     ],
     config: {
       temperature: 0,

@@ -1,0 +1,142 @@
+{
+  "timestamp": "2026-12-15T07:11:56.590Z",
+  "totalReceipts": 12,
+  "compositeAccuracyPct": 100,
+  "merchantAccuracyPct": 100,
+  "exactTotalAccuracyPct": 100,
+  "avgLatencyMs": 2827,
+  "results": [
+    {
+      "id": "rec_01",
+      "description": "Real repair shop receipt (sample-receipt.jpg)",
+      "passedSchema": true,
+      "merchantMatch": true,
+      "totalMatch": true,
+      "itemsMatched": 3,
+      "itemsExpected": 3,
+      "compositeScore": 100,
+      "latencyMs": 3155
+    },
+    {
+      "id": "rec_02",
+      "description": "Coffee shop with tax and tip",
+      "passedSchema": true,
+      "merchantMatch": true,
+      "totalMatch": true,
+      "itemsMatched": 3,
+      "itemsExpected": 3,
+      "compositeScore": 100,
+      "latencyMs": 4191
+    },
+    {
+      "id": "rec_03",
+      "description": "Grocery receipt with multi-item produce",
+      "passedSchema": true,
+      "merchantMatch": true,
+      "totalMatch": true,
+      "itemsMatched": 5,
+      "itemsExpected": 5,
+      "compositeScore": 100,
+      "latencyMs": 1570
+    },
+    {
+      "id": "rec_04",
+      "description": "Pharmacy receipt with coupon discount",
+      "passedSchema": true,
+      "merchantMatch": true,
+      "totalMatch": true,
+      "itemsMatched": 3,
+      "itemsExpected": 3,
+      "compositeScore": 100,
+      "latencyMs": 3918
+    },
+    {
+      "id": "rec_05",
+      "description": "Hardware store supplies",
+      "passedSchema": true,
+      "merchantMatch": true,
+      "totalMatch": true,
+      "itemsMatched": 4,
+      "itemsExpected": 4,
+      "compositeScore": 100,
+      "latencyMs": 1586
+    },
+    {
+      "id": "rec_06",
+      "description": "Fuel station receipt",
+      "passedSchema": true,
+      "merchantMatch": true,
+      "totalMatch": true,
+      "itemsMatched": 2,
+      "itemsExpected": 2,
+      "compositeScore": 100,
+      "latencyMs": 2111
+    },
+    {
+      "id": "rec_07",
+      "description": "Dinner restaurant bill with gratuity",
+      "passedSchema": true,
+      "merchantMatch": true,
+      "totalMatch": true,
+      "itemsMatched": 3,
+      "itemsExpected": 3,
+      "compositeScore": 100,
+      "latencyMs": 5142
+    },
+    {
+      "id": "rec_08",
+      "description": "Bookstore purchase",
+      "passedSchema": true,
+      "merchantMatch": true,
+      "totalMatch": true,
+      "itemsMatched": 2,
+      "itemsExpected": 2,
+      "compositeScore": 100,
+      "latencyMs": 2036
+    },
+    {
+      "id": "rec_09",
+      "description": "Electronics cables and adapter",
+      "passedSchema": true,
+      "merchantMatch": true,
+      "totalMatch": true,
+      "itemsMatched": 3,
+      "itemsExpected": 3,
+      "compositeScore": 100,
+      "latencyMs": 3796
+    },
+    {
+      "id": "rec_10",
+      "description": "Transit / commuter pass reload",
+      "passedSchema": true,
+      "merchantMatch": true,
+      "totalMatch": true,
+      "itemsMatched": 2,
+      "itemsExpected": 2,
+      "compositeScore": 100,
+      "latencyMs": 2030
+    },
+    {
+      "id": "rec_11",
+      "description": "Bakery single-item receipt",
+      "passedSchema": true,
+      "merchantMatch": true,
+      "totalMatch": true,
+      "itemsMatched": 1,
+      "itemsExpected": 1,
+      "compositeScore": 100,
+      "latencyMs": 2777
+    },
+    {
+      "id": "rec_12",
+      "description": "Pet supply store with tax",
+      "passedSchema": true,
+      "merchantMatch": true,
+      "totalMatch": true,
+      "itemsMatched": 3,
+      "itemsExpected": 3,
+      "compositeScore": 100,
+      "latencyMs": 1616
+    }
+  ]
+}

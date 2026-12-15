@@ -13,7 +13,9 @@ export const receiptSchema = z.object({
   items: z.array(
     z.object({
       name: z.string().min(1),
-      price: z.number().positive(),
+      price: z.number().refine((val) => val !== 0, {
+        message: "Item price cannot be zero",
+      }),
     }),
   ),
   total: z.number().positive(),
