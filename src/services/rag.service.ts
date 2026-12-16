@@ -1,6 +1,7 @@
 import {
   embedContentResilient,
   generateContentResilient,
+  generateContentStreamResilient,
 } from "../lib/gemini-client";
 import type { Receipt } from "../schemas/receipt.schemas";
 
@@ -151,4 +152,81 @@ export async function askReceipts(
       score: Number(m.score.toFixed(4)),
     })),
   };
+}
+
+export type AskStreamEvent =
+  | { type: "sources"; sources: ReceiptSource[] }
+  | { type: "chunk"; text: string }
+  | { type: "done" };
+
+export async function* askReceiptsStream(
+  question: string,
+  options: { topK?: number; minScore?: number; abortSignal?: AbortSignal } = {},
+): AsyncGenerator<AskStreamEvent, void, unknown> {
+  const { topK = 3, minScore = 0.62, abortSignal } = options;
+
+  if (receiptIndex.length === 0) {
+    yield { type: "sources", sources: [] };
+    yield {
+      type: "chunk",
+      text: "No receipts have been scanned yet. Scan a receipt first to ask questions.",
+    };
+    yield { type: "done" };
+    return;
+  }
+
+  const queryEmbedding = await embedText(question, "RETRIEVAL_QUERY");
+
+  const matches = receiptIndex
+    .map((doc) => ({
+      doc,
+      score: cosineSimilarity(queryEmbedding, doc.embedding),
+    }))
+    .filter((entry) => entry.score >= minScore)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, topK);
+
+  const sources: ReceiptSource[] = matches.map((m) => ({
+    id: m.doc.id,
+    merchant: m.doc.receipt.merchant,
+    total: m.doc.receipt.total,
+    score: Number(m.score.toFixed(4)),
+  }));
+
+  // Emit retrieved sources immediately so SwiftUI can render badges before text finishes
+  yield { type: "sources", sources };
+
+  if (matches.length === 0) {
+    yield {
+      type: "chunk",
+      text: "I couldn't find any past receipts matching that question.",
+    };
+    yield { type: "done" };
+    return;
+  }
+
+  const contextBlock = matches
+    .map(
+      (m) => `[${m.doc.id}] (similarity: ${m.score.toFixed(3)}): ${m.doc.text}`,
+    )
+    .join("\n");
+
+  const tokenStream = generateContentStreamResilient({
+    operation: "rag.askReceiptsStream",
+    models: ["gemini-3.5-flash-lite", "gemini-2.5-flash"],
+    timeoutMs: 15_000,
+    contents: `Retrieved Receipts:\n${contextBlock}\n\nUser Question: ${question}`,
+    config: {
+      temperature: 0,
+      ...(abortSignal ? { abortSignal } : {}),
+      systemInstruction:
+        "You are a receipt assistant. Answer the user's question using ONLY the Retrieved Receipts provided. Cite the receipt ID in brackets (e.g., [rec_01]). If the receipts do not contain the answer, say so clearly.",
+    },
+  });
+
+  for await (const text of tokenStream) {
+    yield { type: "chunk", text };
+  }
+
+  yield { type: "done" };
 }

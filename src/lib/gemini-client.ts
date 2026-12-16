@@ -290,3 +290,101 @@ export async function embedContentResilient(
 
   throw lastError;
 }
+
+export async function* generateContentStreamResilient(
+  options: ResilientGenerateOptions,
+): AsyncGenerator<string, void, unknown> {
+  const {
+    operation,
+    models,
+    contents,
+    config,
+    timeoutMs = 15_000,
+    maxRetriesPerModel = 2,
+    baseDelayMs = 600,
+  } = options;
+
+  let lastError: unknown;
+
+  for (let mIdx = 0; mIdx < models.length; mIdx += 1) {
+    const model = models[mIdx]!;
+    const hasFallback = mIdx < models.length - 1;
+
+    for (let attempt = 0; attempt <= maxRetriesPerModel; attempt += 1) {
+      const start = performance.now();
+      const timeoutSignal = AbortSignal.timeout(timeoutMs);
+      const mergedSignal = config?.abortSignal
+        ? AbortSignal.any([config.abortSignal, timeoutSignal])
+        : timeoutSignal;
+
+      let yieldedAnyChunk = false;
+      let lastUsage: GenerateContentResponse["usageMetadata"];
+
+      try {
+        const stream = await ai.models.generateContentStream({
+          model,
+          contents,
+          config: {
+            ...config,
+            abortSignal: mergedSignal,
+          },
+        });
+
+        for await (const chunk of stream) {
+          if (chunk.usageMetadata) {
+            lastUsage = chunk.usageMetadata;
+          }
+          if (chunk.text) {
+            yieldedAnyChunk = true;
+            yield chunk.text;
+          }
+        }
+
+        const latencyMs = Math.round(performance.now() - start);
+        logTokenCost({
+          operation,
+          model,
+          attempt: attempt + 1,
+          latencyMs,
+          promptTokens: lastUsage?.promptTokenCount ?? 0,
+          outputTokens: lastUsage?.candidatesTokenCount ?? 0,
+          totalTokens: lastUsage?.totalTokenCount ?? 0,
+        });
+
+        return;
+      } catch (error) {
+        lastError = error;
+        const latencyMs = Math.round(performance.now() - start);
+        const status = extractHttpStatus(error);
+        const retryable = !yieldedAnyChunk && isRetryableError(error);
+
+        console.warn(
+          `[Gemini][StreamWarn] op=${operation} model=${model} attempt=${
+            attempt + 1
+          }/${maxRetriesPerModel + 1} latency=${latencyMs}ms status=${
+            status ?? "ERR"
+          } yielded=${yieldedAnyChunk} retryable=${retryable}`,
+        );
+
+        // Never retry once partial text has already streamed to the client
+        if (!retryable) {
+          throw error;
+        }
+
+        if (attempt < maxRetriesPerModel) {
+          await sleep(computeBackoffMs(attempt, baseDelayMs));
+        } else if (hasFallback) {
+          console.warn(
+            `[Gemini][StreamFallback] op=${operation} switching from ${model} -> ${models[mIdx + 1]}`,
+          );
+        }
+      }
+    }
+  }
+
+  throw lastError instanceof Error
+    ? lastError
+    : new Error(
+        `Gemini stream '${operation}' failed after retries and fallbacks`,
+      );
+}

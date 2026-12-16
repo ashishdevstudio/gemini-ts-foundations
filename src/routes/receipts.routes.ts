@@ -11,6 +11,8 @@ import {
   logReceiptWithAgent,
 } from "../services/budget-agent.service";
 import { askReceipts, indexReceipt } from "../services/rag.service";
+import { streamSSE } from "hono/streaming";
+import { askReceiptsStream } from "../services/rag.service";
 
 export const receiptsRoutes = new Hono();
 
@@ -88,4 +90,53 @@ receiptsRoutes.post("/ask", async (c) => {
   } catch (error) {
     return handleError(c, error);
   }
+});
+
+receiptsRoutes.post("/ask/stream", async (c) => {
+  const body = await c.req.json().catch(() => null);
+  const parsed = askRequestSchema.safeParse(body);
+
+  if (!parsed.success) {
+    return c.json(
+      { error: parsed.error.issues[0]?.message ?? "Invalid request body" },
+      400,
+    );
+  }
+
+  return streamSSE(c, async (stream) => {
+    const abortController = new AbortController();
+    stream.onAbort(() => {
+      abortController.abort();
+    });
+
+    try {
+      for await (const event of askReceiptsStream(parsed.data.question, {
+        abortSignal: abortController.signal,
+      })) {
+        if (event.type === "sources") {
+          await stream.writeSSE({
+            event: "sources",
+            data: JSON.stringify({ sources: event.sources }),
+          });
+        } else if (event.type === "chunk") {
+          await stream.writeSSE({
+            event: "chunk",
+            data: JSON.stringify({ text: event.text }),
+          });
+        } else if (event.type === "done") {
+          await stream.writeSSE({
+            event: "done",
+            data: "[DONE]",
+          });
+        }
+      }
+    } catch (error) {
+      const message =
+        error instanceof Error ? error.message : "Streaming failed";
+      await stream.writeSSE({
+        event: "error",
+        data: JSON.stringify({ error: message }),
+      });
+    }
+  });
 });
