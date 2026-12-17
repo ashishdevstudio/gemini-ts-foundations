@@ -8,7 +8,7 @@ import {
 } from "../schemas/receipt.schemas";
 
 const EXTRACTION_PROMPT =
-  "Extract the merchant name, every purchased line item with price, and the final total from this receipt image. Include discounts or coupons as line items with a negative price (e.g., -2.00).";
+  "Extract the merchant name, every purchased line item with price, and the final grand total paid (including any tax, VAT, IVA, or tip—never the pre-tax subtotal). Include discounts or coupons as line items with a negative price (e.g., -2.00).";
 
 const receiptResponseJsonSchema = {
   type: Type.OBJECT,
@@ -33,7 +33,7 @@ const receiptResponseJsonSchema = {
 export async function extractReceipt(input: ScanRequest): Promise<Receipt> {
   const response = await generateContentResilient({
     operation: "vision.extractReceipt",
-    models: ["gemini-3.5-flash-lite", "gemini-2.5-flash"],
+    models: ["gemini-3.5-flash-lite", "gemini-3.5-flash"],
     timeoutMs: 15_000,
     maxRetriesPerModel: 2,
     contents: [

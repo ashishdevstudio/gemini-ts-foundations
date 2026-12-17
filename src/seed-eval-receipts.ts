@@ -1,5 +1,12 @@
 import { execFile } from "node:child_process";
-import { copyFile, mkdir, rm, writeFile } from "node:fs/promises";
+import {
+  copyFile,
+  mkdir,
+  readdir,
+  readFile,
+  rm,
+  writeFile,
+} from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { promisify } from "node:util";
@@ -21,6 +28,9 @@ interface SyntheticReceiptSpec {
   headerLines: string[];
   bodyLines: string[];
   footerLines: string[];
+  paperColor?: string;
+  inkColor?: string;
+  rotateDeg?: number;
   expected: Receipt;
 }
 
@@ -271,6 +281,115 @@ const SYNTHETIC_SPECS: SyntheticReceiptSpec[] = [
       total: 48.31,
     },
   },
+  {
+    id: "rec_13",
+    description: "Hard: tilted faded thermal receipt with discount",
+    paperColor: "#efe9dc",
+    inkColor: "#6e6a63",
+    rotateDeg: -4,
+    headerLines: [
+      "MAMA'S KITCHEN & DINER",
+      "Ticket #119 - Server: Sam",
+      "04/02/2026 08:14 AM",
+    ],
+    bodyLines: [
+      "Coffee Black                3.25",
+      "Western Omelet             14.95",
+      "Sub Toast Rye               1.50",
+      "Pancake Short Stack        10.50",
+      "Fresh Orange Juice          4.50",
+      "Early Bird Discount        -3.00",
+      "Blueberry Muffin            3.75",
+    ],
+    footerLines: ["Subtotal: 35.45", "Tax: 3.01", "TOTAL: $38.46"],
+    expected: {
+      merchant: "Mama's Kitchen & Diner",
+      items: [
+        { name: "Coffee Black", price: 3.25 },
+        { name: "Western Omelet", price: 14.95 },
+        { name: "Sub Toast Rye", price: 1.5 },
+        { name: "Pancake Short Stack", price: 10.5 },
+        { name: "Fresh Orange Juice", price: 4.5 },
+        { name: "Early Bird Discount", price: -3.0 },
+        { name: "Blueberry Muffin", price: 3.75 },
+      ],
+      total: 38.46,
+    },
+  },
+  {
+    id: "rec_14",
+    description: "Hard: long 11-item Spanish supermarket receipt with coupons",
+    paperColor: "#f7f5f0",
+    inkColor: "#333333",
+    rotateDeg: 3,
+    headerLines: [
+      "SUPERMERCADO EL SOL #42",
+      "Av. Reforma 210 - Caja 03",
+      "Ticket #99412",
+    ],
+    bodyLines: [
+      "Pan de Trigo 400g           1.85",
+      "Leche Entera 1L             2.40",
+      "Café Molido 500g            4.60",
+      "Aceite de Oliva 1L          8.50",
+      "Arroz Integral 1kg          1.95",
+      "Queso Manchego              6.40",
+      "Manzanas Rojas 1kg          2.30",
+      "Plátanos de Canarias        1.75",
+      "Descuento Promo            -1.50",
+      "Detergente Líquido          5.20",
+      "Cupón Ahorro               -2.00",
+    ],
+    footerLines: ["Subtotal: 31.45", "IVA: 3.15", "TOTAL: $34.60"],
+    expected: {
+      merchant: "Supermercado El Sol",
+      items: [
+        { name: "Pan de Trigo 400g", price: 1.85 },
+        { name: "Leche Entera 1L", price: 2.4 },
+        { name: "Café Molido 500g", price: 4.6 },
+        { name: "Aceite de Oliva 1L", price: 8.5 },
+        { name: "Arroz Integral 1kg", price: 1.95 },
+        { name: "Queso Manchego", price: 6.4 },
+        { name: "Manzanas Rojas 1kg", price: 2.3 },
+        { name: "Plátanos de Canarias", price: 1.75 },
+        { name: "Descuento Promo", price: -1.5 },
+        { name: "Detergente Líquido", price: 5.2 },
+        { name: "Cupón Ahorro", price: -2.0 },
+      ],
+      total: 34.6,
+    },
+  },
+  {
+    id: "rec_15",
+    description: "Hard: bilingual Japanese/English receipt with coupon",
+    paperColor: "#f3f1ec",
+    inkColor: "#444444",
+    rotateDeg: -2,
+    headerLines: [
+      "KITCHEN TOKYO カレーハウス",
+      "Shibuya-ku, Tokyo",
+      "Receipt #7731",
+    ],
+    bodyLines: [
+      "Katsu Curry カツカレー      12.50",
+      "Cheese Topping チーズ        1.50",
+      "Iced Coffee アイスコーヒー    3.50",
+      "Salad Set サラダセット       2.20",
+      "Lunch Discount ランチ割引   -1.00",
+    ],
+    footerLines: ["Subtotal: 18.70", "Tax: 1.87", "TOTAL: $20.57"],
+    expected: {
+      merchant: "Kitchen Tokyo",
+      items: [
+        { name: "Katsu Curry カツカレー", price: 12.5 },
+        { name: "Cheese Topping チーズ", price: 1.5 },
+        { name: "Iced Coffee アイスコーヒー", price: 3.5 },
+        { name: "Salad Set サラダセット", price: 2.2 },
+        { name: "Lunch Discount ランチ割引", price: -1.0 },
+      ],
+      total: 20.57,
+    },
+  },
 ];
 
 function escapeXml(value: string): string {
@@ -290,26 +409,65 @@ function buildReceiptSvg(spec: SyntheticReceiptSpec): string {
   ];
 
   const lineHeight = 26;
-  const height = 80 + allLines.length * lineHeight;
+  const width = 460;
+  const height = 100 + allLines.length * lineHeight;
+  const paperColor = spec.paperColor ?? "#ffffff";
+  const inkColor = spec.inkColor ?? "#111111";
+  const rotateDeg = spec.rotateDeg ?? 0;
 
   const textNodes = allLines
     .map((line, index) => {
-      const y = 50 + index * lineHeight;
+      const y = 55 + index * lineHeight;
       const isBold =
         index === 0 ||
         line.startsWith("TOTAL") ||
         line.startsWith("GRAND") ||
         line.startsWith("BALANCE");
-      return `<text x="28" y="${y}" font-family="Courier, monospace" font-size="16" font-weight="${
+      return `<text x="34" y="${y}" font-family="Courier, monospace" font-size="16" font-weight="${
         isBold ? "bold" : "normal"
-      }" fill="#111111">${escapeXml(line)}</text>`;
+      }" fill="${inkColor}">${escapeXml(line)}</text>`;
     })
     .join("\n");
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="440" height="${height}">
-  <rect width="100%" height="100%" fill="#ffffff" />
-  ${textNodes}
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">
+  <rect width="100%" height="100%" fill="${paperColor}" />
+  <g transform="rotate(${rotateDeg} ${width / 2} ${height / 2})">
+    ${textNodes}
+  </g>
 </svg>`;
+}
+
+async function discoverCustomHardCases(outDir: string): Promise<EvalCase[]> {
+  const entries = await readdir(outDir);
+  const customImages = entries
+    .filter((f) => f.startsWith("hard_") && /\.(jpe?g|png)$/i.test(f))
+    .sort();
+
+  const customCases: EvalCase[] = [];
+
+  for (const imageFile of customImages) {
+    const ext = path.extname(imageFile);
+    const baseName = path.basename(imageFile, ext);
+    const expectedPath = path.join(outDir, `${baseName}.expected.json`);
+
+    try {
+      const rawExpected = await readFile(expectedPath, "utf8");
+      const expected = JSON.parse(rawExpected) as Receipt;
+      customCases.push({
+        id: baseName,
+        description: `Custom hard photo (${imageFile})`,
+        imageFile,
+        mimeType: /\.png$/i.test(ext) ? "image/png" : "image/jpeg",
+        expected,
+      });
+    } catch {
+      console.warn(
+        `Skipping ${imageFile}: missing or invalid ${baseName}.expected.json`,
+      );
+    }
+  }
+
+  return customCases;
 }
 
 export async function seedEvalDataset() {
@@ -359,13 +517,18 @@ export async function seedEvalDataset() {
     });
   }
 
+  const customHardCases = await discoverCustomHardCases(outDir);
+  dataset.push(...customHardCases);
+
   await writeFile(
     path.join(outDir, "dataset.json"),
     JSON.stringify(dataset, null, 2),
     "utf8",
   );
 
-  console.log(`Seeded ${dataset.length} receipt test cases in ${outDir}`);
+  console.log(
+    `Seeded ${dataset.length} receipt test cases (${customHardCases.length} custom hard photos) in ${outDir}`,
+  );
 }
 
 const isDirectRun =

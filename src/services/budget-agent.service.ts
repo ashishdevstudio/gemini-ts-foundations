@@ -100,7 +100,7 @@ Choose the best matching budget category (groceries, dining, or transport), log 
   for (let turn = 1; turn <= 5; turn++) {
     const response = await generateContentResilient({
       operation: `budget.logReceipt.turn${turn}`,
-      models: ["gemini-3.5-flash-lite", "gemini-2.5-flash"],
+      models: ["gemini-3.5-flash-lite", "gemini-3.5-flash"],
       timeoutMs: 10_000,
       contents: history,
       config: {

@@ -278,5 +278,133 @@
       ],
       "total": 48.31
     }
+  },
+  {
+    "id": "rec_13",
+    "description": "Hard: tilted faded thermal receipt with discount",
+    "imageFile": "rec_13.png",
+    "mimeType": "image/png",
+    "expected": {
+      "merchant": "Mama's Kitchen & Diner",
+      "items": [
+        {
+          "name": "Coffee Black",
+          "price": 3.25
+        },
+        {
+          "name": "Western Omelet",
+          "price": 14.95
+        },
+        {
+          "name": "Sub Toast Rye",
+          "price": 1.5
+        },
+        {
+          "name": "Pancake Short Stack",
+          "price": 10.5
+        },
+        {
+          "name": "Fresh Orange Juice",
+          "price": 4.5
+        },
+        {
+          "name": "Early Bird Discount",
+          "price": -3
+        },
+        {
+          "name": "Blueberry Muffin",
+          "price": 3.75
+        }
+      ],
+      "total": 38.46
+    }
+  },
+  {
+    "id": "rec_14",
+    "description": "Hard: long 11-item Spanish supermarket receipt with coupons",
+    "imageFile": "rec_14.png",
+    "mimeType": "image/png",
+    "expected": {
+      "merchant": "Supermercado El Sol",
+      "items": [
+        {
+          "name": "Pan de Trigo 400g",
+          "price": 1.85
+        },
+        {
+          "name": "Leche Entera 1L",
+          "price": 2.4
+        },
+        {
+          "name": "Café Molido 500g",
+          "price": 4.6
+        },
+        {
+          "name": "Aceite de Oliva 1L",
+          "price": 8.5
+        },
+        {
+          "name": "Arroz Integral 1kg",
+          "price": 1.95
+        },
+        {
+          "name": "Queso Manchego",
+          "price": 6.4
+        },
+        {
+          "name": "Manzanas Rojas 1kg",
+          "price": 2.3
+        },
+        {
+          "name": "Plátanos de Canarias",
+          "price": 1.75
+        },
+        {
+          "name": "Descuento Promo",
+          "price": -1.5
+        },
+        {
+          "name": "Detergente Líquido",
+          "price": 5.2
+        },
+        {
+          "name": "Cupón Ahorro",
+          "price": -2
+        }
+      ],
+      "total": 34.6
+    }
+  },
+  {
+    "id": "rec_15",
+    "description": "Hard: bilingual Japanese/English receipt with coupon",
+    "imageFile": "rec_15.png",
+    "mimeType": "image/png",
+    "expected": {
+      "merchant": "Kitchen Tokyo",
+      "items": [
+        {
+          "name": "Katsu Curry カツカレー",
+          "price": 12.5
+        },
+        {
+          "name": "Cheese Topping チーズ",
+          "price": 1.5
+        },
+        {
+          "name": "Iced Coffee アイスコーヒー",
+          "price": 3.5
+        },
+        {
+          "name": "Salad Set サラダセット",
+          "price": 2.2
+        },
+        {
+          "name": "Lunch Discount ランチ割引",
+          "price": -1
+        }
+      ],
+      "total": 20.57
+    }
   }
 ]

@@ -133,7 +133,7 @@ export async function askReceipts(
 
   const response = await generateContentResilient({
     operation: "rag.askReceipts",
-    models: ["gemini-3.5-flash-lite", "gemini-2.5-flash"],
+    models: ["gemini-3.5-flash-lite", "gemini-3.5-flash"],
     timeoutMs: 10_000,
     contents: `Retrieved Receipts:\n${contextBlock}\n\nUser Question: ${question}`,
     config: {
@@ -213,7 +213,7 @@ export async function* askReceiptsStream(
 
   const tokenStream = generateContentStreamResilient({
     operation: "rag.askReceiptsStream",
-    models: ["gemini-3.5-flash-lite", "gemini-2.5-flash"],
+    models: ["gemini-3.5-flash-lite", "gemini-3.5-flash"],
     timeoutMs: 15_000,
     contents: `Retrieved Receipts:\n${contextBlock}\n\nUser Question: ${question}`,
     config: {

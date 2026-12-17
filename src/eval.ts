@@ -23,9 +23,13 @@ interface CaseResult {
 function normalizeTokens(text: string): string[] {
   return text
     .toLowerCase()
-    .replace(/[^a-z0-9\s]/g, " ")
+    .replace(/[^\p{L}\p{N}\s]/gu, " ")
     .split(/\s+/)
-    .filter((token) => token.length > 1);
+    .filter(
+      (token) =>
+        token.length > 1 ||
+        /\p{Script=Han}|\p{Script=Hiragana}|\p{Script=Katakana}/u.test(token),
+    );
 }
 
 function tokenOverlapRatio(expectedText: string, actualText: string): number {

@@ -1,10 +1,10 @@
 {
-  "timestamp": "2026-12-15T12:21:07.580Z",
-  "totalReceipts": 12,
-  "compositeAccuracyPct": 100,
-  "merchantAccuracyPct": 100,
-  "exactTotalAccuracyPct": 100,
-  "avgLatencyMs": 1871,
+  "timestamp": "2026-12-16T14:35:09.305Z",
+  "totalReceipts": 15,
+  "compositeAccuracyPct": 90.7,
+  "merchantAccuracyPct": 93.3,
+  "exactTotalAccuracyPct": 86.7,
+  "avgLatencyMs": 7817,
   "results": [
     {
       "id": "rec_01",
@@ -15,18 +15,37 @@
       "itemsMatched": 3,
       "itemsExpected": 3,
       "compositeScore": 100,
-      "latencyMs": 2632
+      "latencyMs": 10911
     },
     {
       "id": "rec_02",
       "description": "Coffee shop with tax and tip",
-      "passedSchema": true,
-      "merchantMatch": true,
-      "totalMatch": true,
-      "itemsMatched": 3,
+      "passedSchema": false,
+      "merchantMatch": false,
+      "totalMatch": false,
+      "itemsMatched": 0,
       "itemsExpected": 3,
-      "compositeScore": 100,
-      "latencyMs": 2359
+      "compositeScore": 0,
+      "latencyMs": 30590,
+      "expected": {
+        "merchant": "Blue Bottle Coffee",
+        "items": [
+          {
+            "name": "Gibraltar Coffee",
+            "price": 4.5
+          },
+          {
+            "name": "Almond Croissant",
+            "price": 5.25
+          },
+          {
+            "name": "Matcha Latte",
+            "price": 6
+          }
+        ],
+        "total": 19.11
+      },
+      "error": "{\"error\":{\"code\":503,\"message\":\"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\"status\":\"UNAVAILABLE\"}}"
     },
     {
       "id": "rec_03",
@@ -37,7 +56,7 @@
       "itemsMatched": 5,
       "itemsExpected": 5,
       "compositeScore": 100,
-      "latencyMs": 1753
+      "latencyMs": 2433
     },
     {
       "id": "rec_04",
@@ -48,7 +67,7 @@
       "itemsMatched": 3,
       "itemsExpected": 3,
       "compositeScore": 100,
-      "latencyMs": 2450
+      "latencyMs": 2592
     },
     {
       "id": "rec_05",
@@ -59,7 +78,7 @@
       "itemsMatched": 4,
       "itemsExpected": 4,
       "compositeScore": 100,
-      "latencyMs": 1704
+      "latencyMs": 1914
     },
     {
       "id": "rec_06",
@@ -70,7 +89,7 @@
       "itemsMatched": 2,
       "itemsExpected": 2,
       "compositeScore": 100,
-      "latencyMs": 1869
+      "latencyMs": 13419
     },
     {
       "id": "rec_07",
@@ -81,7 +100,7 @@
       "itemsMatched": 3,
       "itemsExpected": 3,
       "compositeScore": 100,
-      "latencyMs": 1508
+      "latencyMs": 11486
     },
     {
       "id": "rec_08",
@@ -92,7 +111,7 @@
       "itemsMatched": 2,
       "itemsExpected": 2,
       "compositeScore": 100,
-      "latencyMs": 1463
+      "latencyMs": 2303
     },
     {
       "id": "rec_09",
@@ -103,7 +122,7 @@
       "itemsMatched": 3,
       "itemsExpected": 3,
       "compositeScore": 100,
-      "latencyMs": 1633
+      "latencyMs": 1936
     },
     {
       "id": "rec_10",
@@ -114,7 +133,7 @@
       "itemsMatched": 2,
       "itemsExpected": 2,
       "compositeScore": 100,
-      "latencyMs": 1332
+      "latencyMs": 2007
     },
     {
       "id": "rec_11",
@@ -125,7 +144,7 @@
       "itemsMatched": 1,
       "itemsExpected": 1,
       "compositeScore": 100,
-      "latencyMs": 1735
+      "latencyMs": 2240
     },
     {
       "id": "rec_12",
@@ -136,7 +155,140 @@
       "itemsMatched": 3,
       "itemsExpected": 3,
       "compositeScore": 100,
-      "latencyMs": 2008
+      "latencyMs": 10030
+    },
+    {
+      "id": "rec_13",
+      "description": "Hard: tilted faded thermal receipt with discount",
+      "passedSchema": true,
+      "merchantMatch": true,
+      "totalMatch": true,
+      "itemsMatched": 7,
+      "itemsExpected": 7,
+      "compositeScore": 100,
+      "latencyMs": 2261
+    },
+    {
+      "id": "rec_14",
+      "description": "Hard: long 11-item Spanish supermarket receipt with coupons",
+      "passedSchema": true,
+      "merchantMatch": true,
+      "totalMatch": false,
+      "itemsMatched": 11,
+      "itemsExpected": 11,
+      "compositeScore": 60,
+      "latencyMs": 3382,
+      "expected": {
+        "merchant": "Supermercado El Sol",
+        "items": [
+          {
+            "name": "Pan de Trigo 400g",
+            "price": 1.85
+          },
+          {
+            "name": "Leche Entera 1L",
+            "price": 2.4
+          },
+          {
+            "name": "Café Molido 500g",
+            "price": 4.6
+          },
+          {
+            "name": "Aceite de Oliva 1L",
+            "price": 8.5
+          },
+          {
+            "name": "Arroz Integral 1kg",
+            "price": 1.95
+          },
+          {
+            "name": "Queso Manchego",
+            "price": 6.4
+          },
+          {
+            "name": "Manzanas Rojas 1kg",
+            "price": 2.3
+          },
+          {
+            "name": "Plátanos de Canarias",
+            "price": 1.75
+          },
+          {
+            "name": "Descuento Promo",
+            "price": -1.5
+          },
+          {
+            "name": "Detergente Líquido",
+            "price": 5.2
+          },
+          {
+            "name": "Cupón Ahorro",
+            "price": -2
+          }
+        ],
+        "total": 34.6
+      },
+      "actual": {
+        "merchant": "SUPERMERCADO EL SOL #42",
+        "items": [
+          {
+            "name": "Pan de Trigo 400g",
+            "price": 1.85
+          },
+          {
+            "name": "Leche Entera 1L",
+            "price": 2.4
+          },
+          {
+            "name": "Café Molido 500g",
+            "price": 4.6
+          },
+          {
+            "name": "Aceite de Oliva 1L",
+            "price": 8.5
+          },
+          {
+            "name": "Arroz Integral 1kg",
+            "price": 1.95
+          },
+          {
+            "name": "Queso Manchego",
+            "price": 6.4
+          },
+          {
+            "name": "Manzanas Rojas 1kg",
+            "price": 2.3
+          },
+          {
+            "name": "Plátanos de Canarias",
+            "price": 1.75
+          },
+          {
+            "name": "Descuento Promo",
+            "price": -1.5
+          },
+          {
+            "name": "Detergente Líquido",
+            "price": 5.2
+          },
+          {
+            "name": "Cupón Ahorro",
+            "price": -2
+          }
+        ],
+        "total": 31.45
+      }
+    },
+    {
+      "id": "rec_15",
+      "description": "Hard: bilingual Japanese/English receipt with coupon",
+      "passedSchema": true,
+      "merchantMatch": true,
+      "totalMatch": true,
+      "itemsMatched": 5,
+      "itemsExpected": 5,
+      "compositeScore": 100,
+      "latencyMs": 19750
     }
   ]
 }
