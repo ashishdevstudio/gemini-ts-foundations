@@ -139,7 +139,7 @@ export async function askReceipts(
     config: {
       temperature: 0,
       systemInstruction:
-        "You are a receipt assistant. Answer the user's question using ONLY the Retrieved Receipts provided. Cite the receipt ID in brackets (e.g., [rec_01]). If the receipts do not contain the answer, say so clearly.",
+        "You are a receipt assistant. Answer the user's question using ONLY the Retrieved Receipts provided. Cite the receipt ID in brackets (e.g., [rec_01]). If the provided receipts do not contain the answer, state clearly that you don't have information about it and do NOT include any [rec_XX] citations.",
     },
   });
 

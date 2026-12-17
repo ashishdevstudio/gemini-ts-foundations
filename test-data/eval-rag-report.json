@@ -1,0 +1,127 @@
+{
+  "timestamp": "2026-12-17T08:53:18.625Z",
+  "totalQuestions": 8,
+  "overallPassRatePct": 100,
+  "retrievalRecallPct": 100,
+  "citationAccuracyPct": 100,
+  "refusalAccuracyPct": 100,
+  "avgLatencyMs": 1706,
+  "results": [
+    {
+      "id": "rag_01",
+      "kind": "answerable",
+      "question": "How much did I spend on bicycle repairs and what parts were replaced?",
+      "retrievalHit": true,
+      "citationHit": true,
+      "factScore": 100,
+      "passed": true,
+      "latencyMs": 2075,
+      "retrievedIds": [
+        "rec_01",
+        "rec_05",
+        "rec_08"
+      ]
+    },
+    {
+      "id": "rag_02",
+      "kind": "answerable",
+      "question": "Where did I buy an almond croissant and matcha latte, and what was the total?",
+      "retrievalHit": true,
+      "citationHit": true,
+      "factScore": 100,
+      "passed": true,
+      "latencyMs": 1533,
+      "retrievedIds": [
+        "rec_02",
+        "rec_11",
+        "rec_13"
+      ]
+    },
+    {
+      "id": "rag_03",
+      "kind": "answerable",
+      "question": "Did I use any coupon at the pharmacy and how much was the discount?",
+      "retrievalHit": true,
+      "citationHit": true,
+      "factScore": 100,
+      "passed": true,
+      "latencyMs": 1326,
+      "retrievedIds": [
+        "rec_04",
+        "rec_13",
+        "rec_06"
+      ]
+    },
+    {
+      "id": "rag_04",
+      "kind": "answerable",
+      "question": "How much did I pay for gas and a car wash?",
+      "retrievalHit": true,
+      "citationHit": true,
+      "factScore": 100,
+      "passed": true,
+      "latencyMs": 1642,
+      "retrievedIds": [
+        "rec_06",
+        "rec_01",
+        "rec_10"
+      ]
+    },
+    {
+      "id": "rag_05",
+      "kind": "answerable",
+      "question": "What was the total of my Spanish supermarket receipt?",
+      "retrievalHit": true,
+      "citationHit": true,
+      "factScore": 100,
+      "passed": true,
+      "latencyMs": 1377,
+      "retrievedIds": [
+        "rec_14",
+        "rec_03",
+        "rec_06"
+      ]
+    },
+    {
+      "id": "rag_06",
+      "kind": "answerable",
+      "question": "What was the total of my Katsu Curry lunch receipt at Kitchen Tokyo?",
+      "retrievalHit": true,
+      "citationHit": true,
+      "factScore": 100,
+      "passed": true,
+      "latencyMs": 1315,
+      "retrievedIds": [
+        "rec_15",
+        "rec_13",
+        "rec_07"
+      ]
+    },
+    {
+      "id": "rag_07",
+      "kind": "unanswerable",
+      "question": "How much did I spend on flight tickets to London?",
+      "retrievalHit": true,
+      "citationHit": true,
+      "factScore": 100,
+      "passed": true,
+      "latencyMs": 1797,
+      "retrievedIds": [
+        "rec_08"
+      ]
+    },
+    {
+      "id": "rag_08",
+      "kind": "unanswerable",
+      "question": "What was my monthly Netflix subscription charge?",
+      "retrievalHit": true,
+      "citationHit": true,
+      "factScore": 100,
+      "passed": true,
+      "latencyMs": 2582,
+      "retrievedIds": [
+        "rec_10"
+      ]
+    }
+  ]
+}
