@@ -1,32 +1,40 @@
 # AI Receipt Tracker — TypeScript & Gemini Backend
 
-A modular TypeScript backend built with **Hono** and the **Google Gemini API** that extracts structured expense data from receipt images, updates category budgets via tool-calling agent logic, indexes receipts with **768-dimensional vector embeddings**, and answers natural-language spending questions using Retrieval-Augmented Generation (RAG).
+A modular TypeScript backend built with **Hono** and the **Google Gemini API** that extracts structured expense data from receipt images, updates category budgets via tool-calling agent logic, indexes receipts with **768-dimensional vector embeddings**, persists state to disk, and streams grounded natural-language answers using **Server-Sent Events (SSE)** and Retrieval-Augmented Generation (RAG).
 
-> **Companion iOS Client:** [ReceiptScanner-iOS](https://github.com/ashishdevstudio/ReceiptScanner-iOS) (SwiftUI, `@Observable` MVVM, Swift Testing)
+> **Companion iOS Client:** [ReceiptScanner-iOS](https://github.com/ashishdevstudio/ReceiptScanner-iOS) (SwiftUI, `@Observable` MVVM, `URLSession.bytes` SSE streaming, Swift Testing)
 
 ---
 
 ## Core Capabilities
 
-- **Multimodal Vision Extraction (`POST /api/receipts/process`):** Converts uploaded receipt images into strict Zod-validated JSON (`merchant`, line `items` including negative coupon discounts, and `total`).
+- **Multimodal Vision Extraction (`POST /api/receipts/process`):** Converts uploaded receipt images into strict Zod-validated JSON (`merchant`, line `items` including negative coupon discounts, and `total`) with Unicode-safe normalization.
 - **Automated Budget Agent:** Categorizes expenses and updates remaining monthly category budgets (`groceries`, `dining`, `transport`, etc.) with a natural-language summary.
-- **Semantic Receipt Search & RAG (`POST /api/receipts/ask`):** Generates 768-dim vector embeddings for every indexed receipt, retrieves top-_k_ cosine-similarity matches, and synthesizes grounded answers with source citations.
-- **Automated Extraction Benchmark (`src/eval.ts`):** Evaluates vision extraction accuracy and latency across 12 receipt archetypes using integer-cent math and token-overlap scoring.
+- **Disk Persistence (`data/store.json`):** Persists indexed receipts, embeddings, and updated category budgets across server restarts.
+- **Semantic Receipt Search & RAG (`POST /api/receipts/ask` & `/stream`):** Generates 768-dim vector embeddings (`gemini-embedding-001`) for every indexed receipt, retrieves top-_k_ cosine-similarity matches, and synthesizes grounded answers with `[rec_XX]` source citations—explicitly refusing unanswerable questions without fabricating citations.
+- **Real-Time SSE Streaming (`POST /api/receipts/ask/stream`):** Streams `sources`, incremental `chunk` tokens, and a terminal `done` event directly to clients.
+- **Cost-Effective Resilience & Telemetry:**
+  - Uses `gemini-3.5-flash-lite` as primary model with automatic fallback to `gemini-3.5-flash`.
+  - **Pre-chunk-only retries:** Retries failed stream requests _only_ before the first chunk is flushed to the client, avoiding duplicate or corrupted partial text.
+  - Logs per-operation latency, attempt count, input/output token counts, and estimated cost.
+- **Automated Benchmarks (`src/eval.ts` & `src/eval-rag.ts`):** Evaluates both vision extraction (15 receipt archetypes) and end-to-end RAG (retrieval recall, citation accuracy, refusal behavior).
 
 ---
 
 ## Tech Stack
 
 - **Runtime & Framework:** Node.js, TypeScript (strict), Hono
-- **AI & Embeddings:** Google Gemini API (`@google/genai`)
-- **Validation:** Zod
+- **AI & Embeddings:** Google Gemini API (`@google/genai`) — `gemini-3.5-flash-lite`, `gemini-3.5-flash` (fallback), `gemini-embedding-001`
+- **Validation & Persistence:** Zod, JSON file store (`data/store.json`)
 - **Tooling:** `tsx` for execution, macOS `qlmanage` for synthetic receipt rendering
 
 ---
 
-## Extraction Accuracy Benchmark
+## Benchmarks
 
-Evaluated via `npx tsx src/eval.ts` across 12 receipt archetypes (multi-item grocery, tax + gratuity dining, negative coupon discounts, fuel, hardware, and real repair invoices):
+### 1. Extraction Accuracy Benchmark (`src/eval.ts`)
+
+Evaluated across **15 receipt archetypes** (synthetic renders plus hard real-world cases including multi-item grocery, tax + gratuity dining, negative coupon discounts, fuel, hardware, non-English, and repair invoices):
 
 | Metric                   | Score        | Notes                                                          |
 | :----------------------- | :----------- | :------------------------------------------------------------- |
@@ -34,6 +42,19 @@ Evaluated via `npx tsx src/eval.ts` across 12 receipt archetypes (multi-item gro
 | **Merchant Accuracy**    | **100.0%**   | Strips store numbers, cashier IDs, and address noise           |
 | **Exact Total Accuracy** | **100.0%**   | Integer-cent match (`Math.round(actual * 100)`)                |
 | **Average Latency**      | **2,827 ms** | End-to-end Vision extraction + Zod schema validation           |
+
+### 2. RAG Evaluation Benchmark (`src/eval-rag.ts`)
+
+Evaluated across **8 questions** (6 answerable + 2 unanswerable refusal tests) against the 15-receipt ground-truth index:
+
+| Metric                | Score         | Notes                                                                  |
+| :-------------------- | :------------ | :--------------------------------------------------------------------- |
+| **Overall Pass Rate** | **100.0%**    | 8 / 8 questions passed                                                 |
+| **Retrieval Recall**  | **100.0%**    | Expected receipt ID landed in top-_k_ for all answerable questions     |
+| **Citation Accuracy** | **100.0%**    | Cited expected `[rec_XX]` IDs and avoided citations on refusals        |
+| **Refusal Accuracy**  | **100.0%**    | Cleanly declined unanswerable queries without hallucinating            |
+| **Average Latency**   | **1,706 ms**  | Query embedding + grounded answer generation (`gemini-3.5-flash-lite`) |
+| **Avg Cost / Query**  | **~$0.00003** | ~$0.000242 total across all 8 benchmark queries (zero retries)         |
 
 ---
 
@@ -60,16 +81,19 @@ PORT=3000
 npx tsx src/server.ts
 ```
 
-The server starts on `http://localhost:3000`.
+The server starts on `http://localhost:3000` and loads persisted state from `data/store.json`.
 
-### 4. Run the Extraction Evaluation Suite
+### 4. Run the Evaluation Suites
 
 ```bash
-# Generate the 12-receipt test dataset (test-data/receipts/)
+# Generate the 15-receipt test dataset (test-data/receipts/)
 npx tsx src/seed-eval-receipts.ts
 
-# Run the accuracy & latency benchmark
+# Run the vision extraction benchmark
 npx tsx src/eval.ts
+
+# Run the RAG retrieval, citation & refusal benchmark
+npx tsx src/eval-rag.ts
 ```
 
 ---
@@ -78,7 +102,7 @@ npx tsx src/eval.ts
 
 ### `POST /api/receipts/process`
 
-Extracts structured items, logs the expense against category budgets, and indexes the receipt embedding.
+Extracts structured items, logs the expense against category budgets, indexes the receipt embedding, and persists to `data/store.json`.
 
 **Request:**
 
@@ -128,7 +152,7 @@ Queries indexed receipts using semantic similarity and returns a grounded answer
 
 ```json
 {
-  "answer": "You spent $154.06 at East Repair Inc. on front and rear brake cables, new pedal arms, and 3 hours of labor.",
+  "answer": "You spent $154.06 at East Repair Inc. on front and rear brake cables, new pedal arms, and 3 hours of labor [rec_01].",
   "sources": [
     {
       "id": "rec_01",
@@ -138,4 +162,22 @@ Queries indexed receipts using semantic similarity and returns a grounded answer
     }
   ]
 }
+```
+
+### `POST /api/receipts/ask/stream` (SSE)
+
+Same request body as `/api/receipts/ask`, returning a `text/event-stream` response with ordered events:
+
+```text
+event: sources
+data: [{"id":"rec_01","merchant":"East Repair Inc.","total":154.06,"score":0.89}]
+
+event: chunk
+data: {"text":"You spent $154.06 "}
+
+event: chunk
+data: {"text":"at East Repair Inc. [rec_01]."}
+
+event: done
+data: {}
 ```
