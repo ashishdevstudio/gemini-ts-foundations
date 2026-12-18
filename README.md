@@ -64,6 +64,16 @@ Evaluated across **8 questions** (6 answerable + 2 unanswerable refusal tests) a
 
 ---
 
+## Known Limits
+
+- **Localhost-only setup:** Bound to `http://localhost:3000` for local development—no TLS, rate limiting, or production CORS hardening.
+- **No authentication:** Designed as a single-user portfolio app; there are no API keys, user accounts, or multi-tenant isolation.
+- **Plain JSON persistence:** Indexed receipts, budgets, and embeddings are stored in `data/store.json` rather than SQLite/Postgres. Fine for local testing, but not concurrency-safe across multiple server instances.
+- **Single-turn RAG:** Each question is embedded independently without conversation history or multi-turn query rewriting.
+- **Synthetic eval baseline:** The 15-receipt extraction and 8-question RAG benchmarks validate core accuracy and refusal logic, not noisy real-world edge cases (crumpled thermal paper, low lighting, handwritten totals).
+
+---
+
 ## Quick Start
 
 ### 1. Install Dependencies
