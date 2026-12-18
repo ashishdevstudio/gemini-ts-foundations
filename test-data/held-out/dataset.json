@@ -1,0 +1,214 @@
+[
+  {
+    "id": "ho_01",
+    "description": "Café receipt with subtotal, 18% tip, and grand total",
+    "imageFile": "ho_01.png",
+    "mimeType": "image/png",
+    "expected": {
+      "merchant": "Harbor Bean Roasters",
+      "items": [
+        {
+          "name": "Flat White Oat",
+          "price": 5.75
+        },
+        {
+          "name": "Almond Croissant",
+          "price": 4.5
+        },
+        {
+          "name": "Cold Brew Growler",
+          "price": 14
+        }
+      ],
+      "total": 30.69
+    }
+  },
+  {
+    "id": "ho_02",
+    "description": "Grocery receipt with loyalty discount and bottle deposit",
+    "imageFile": "ho_02.png",
+    "mimeType": "image/png",
+    "expected": {
+      "merchant": "Meadowbrook Market",
+      "items": [
+        {
+          "name": "Sourdough Boule",
+          "price": 6.49
+        },
+        {
+          "name": "Greek Yogurt 32oz",
+          "price": 5.99
+        },
+        {
+          "name": "Sparkling Water 12pk",
+          "price": 7.49
+        },
+        {
+          "name": "Member Savings",
+          "price": -2
+        },
+        {
+          "name": "Bottle Deposit",
+          "price": 0.6
+        }
+      ],
+      "total": 18.57
+    }
+  },
+  {
+    "id": "ho_03",
+    "description": "UK pharmacy receipt with 20% VAT already included",
+    "imageFile": "ho_03.png",
+    "mimeType": "image/png",
+    "expected": {
+      "merchant": "Northgate Pharmacy",
+      "items": [
+        {
+          "name": "Ibuprofen 200mg",
+          "price": 3.25
+        },
+        {
+          "name": "Vitamin D3 Spray",
+          "price": 8.99
+        },
+        {
+          "name": "Thermal Patches",
+          "price": 6.5
+        }
+      ],
+      "total": 18.74
+    }
+  },
+  {
+    "id": "ho_04",
+    "description": "German bakery receipt with 7% MwSt added at bottom",
+    "imageFile": "ho_04.png",
+    "mimeType": "image/png",
+    "expected": {
+      "merchant": "Bäckerei Lindenhof",
+      "items": [
+        {
+          "name": "Laugenbrezel x2",
+          "price": 2.8
+        },
+        {
+          "name": "Dinkelbrot 750g",
+          "price": 4.5
+        },
+        {
+          "name": "Kaffee Crema",
+          "price": 3.2
+        }
+      ],
+      "total": 11.24
+    }
+  },
+  {
+    "id": "ho_05",
+    "description": "Hardware store receipt with two negative promo lines and tax",
+    "imageFile": "ho_05.png",
+    "mimeType": "image/png",
+    "expected": {
+      "merchant": "Oakridge Hardware",
+      "items": [
+        {
+          "name": "LED Floodlight Bulb",
+          "price": 14.98
+        },
+        {
+          "name": "Painter Tape 2in",
+          "price": 6.47
+        },
+        {
+          "name": "Utility Knife",
+          "price": 9.99
+        },
+        {
+          "name": "Hex Key Set",
+          "price": 12.5
+        },
+        {
+          "name": "Bundle Discount",
+          "price": -3.5
+        },
+        {
+          "name": "Instant Rebate",
+          "price": -2
+        }
+      ],
+      "total": 41.52
+    }
+  },
+  {
+    "id": "ho_06",
+    "description": "Indian diner receipt with CGST/SGST and service charge",
+    "imageFile": "ho_06.png",
+    "mimeType": "image/png",
+    "expected": {
+      "merchant": "Saffron Spice Kitchen",
+      "items": [
+        {
+          "name": "Paneer Tikka",
+          "price": 280
+        },
+        {
+          "name": "Garlic Naan x2",
+          "price": 110
+        },
+        {
+          "name": "Dal Tadka",
+          "price": 210
+        },
+        {
+          "name": "Masala Chaas",
+          "price": 60
+        }
+      ],
+      "total": 726
+    }
+  },
+  {
+    "id": "ho_07",
+    "description": "Long 8-item French bistro/market receipt with coupon and TVA",
+    "imageFile": "ho_07.png",
+    "mimeType": "image/png",
+    "expected": {
+      "merchant": "Marché Saint-Paul",
+      "items": [
+        {
+          "name": "Baguette Tradition",
+          "price": 1.3
+        },
+        {
+          "name": "Camembert AOP",
+          "price": 3.9
+        },
+        {
+          "name": "Beurre Demi-Sel",
+          "price": 2.85
+        },
+        {
+          "name": "Tomates Cerises",
+          "price": 3.4
+        },
+        {
+          "name": "Eau Gazeuse 1L",
+          "price": 1.2
+        },
+        {
+          "name": "Yaourt Nature x4",
+          "price": 2.6
+        },
+        {
+          "name": "Confiture Fraise",
+          "price": 4.15
+        },
+        {
+          "name": "Bon de Réduction",
+          "price": -1.5
+        }
+      ],
+      "total": 18.88
+    }
+  }
+]

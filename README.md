@@ -38,27 +38,35 @@ A modular TypeScript backend built with **Hono** and the **Google Gemini API** t
 
 ## Benchmarks
 
-### Vision Extraction (`src/eval.ts` — 15-receipt dev set)
+### Vision Extraction (`src/eval.ts`)
 
-> **Note:** These 15 receipts are a **dev / regression set** (`n = 15`; each receipt swings the score by ~6.7 percentage points) used to tune prompts and verify guardrails—not a frozen held-out generalization score.
+Both sets are evaluated with the same prompt, schema, and `gemini-3.5-flash-lite` primary model (`gemini-3.5-flash` fallback):
 
-| Metric                    | Result            | Notes                                                                                                                            |
-| ------------------------- | ----------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| **Composite Accuracy**    | **93.3%**         | Weighted: 40% total, 30% merchant, 30% line items (14/15 passed)                                                                 |
-| **Merchant Accuracy**     | **93.3%**         | 14/15 passed                                                                                                                     |
-| **Exact Total Accuracy**  | **93.3%**         | 14/15 passed                                                                                                                     |
-| **Line-Item Accuracy**    | **80.7% (46/57)** | 46/46 on the 14 completed receipts; `rec_14` (11 items) was rejected by the 422 math guard                                       |
-| **Average Latency**       | **2,364 ms**      | Includes retries on transient 503s                                                                                               |
-| **Avg Cost / Scan**       | **~$0.000131**    | ~$0.13 per 1,000 scans (`$0.001958` total across all 15 API calls; script prints `$0.000140` when dividing by 14 non-error rows) |
-| **Avg Tokens (in / out)** | **~1,202 / 144**  | Primary model: `gemini-3.5-flash-lite`                                                                                           |
+- **Dev set (`n = 15`, `test-data/receipts`):** Synthetic renders used for iterative prompt tuning and regression checks. Each receipt shifts the score by ~6.7 percentage points.
+- **Held-out set (`n = 7`, `test-data/held-out`):** Frozen, unseen synthetic receipts run **once without re-tuning prompts afterward**, testing generalization across tips, split taxes (CGST/SGST, MwSt, TVA, VAT), bottle deposits, and multi-coupon layouts. Each receipt shifts the score by ~14.3 percentage points.
+- **Real vs. synthetic note:** All 22 benchmark receipts (15 dev + 7 held-out) are synthetic renders generated via `qlmanage`—crisp typography and flat lighting, without crumpled paper, glare, or camera skew. Real-world phone photos will likely score lower.
+
+| Metric                                                        | Dev Set (`n = 15`)                   | Held-Out Set (`n = 7`, frozen)                       |
+| ------------------------------------------------------------- | ------------------------------------ | ---------------------------------------------------- |
+| **Composite Accuracy** _(40% total, 30% merchant, 30% items)_ | **93.3%** (14/15)                    | **85.7%** (6/7)                                      |
+| **Merchant Accuracy**                                         | **93.3%** (14/15)                    | **85.7%** (6/7)                                      |
+| **Exact Total Accuracy**                                      | **93.3%** (14/15)                    | **85.7%** (6/7)                                      |
+| **Line-Item Accuracy**                                        | **80.7%** (46/57)                    | **84.4%** (27/32)                                    |
+| **Average Latency**                                           | **2,364 ms**                         | **8,187 ms** _(incl. 503 retries & ~10s API spikes)_ |
+| **Avg Tokens (in / out)**                                     | **~1,202 / 144**                     | **1,202 / 162**                                      |
+| **Avg Cost / Scan**                                           | **~$0.000131** _(~$0.13 / 1k scans)_ | **$0.000139** _(~$0.14 / 1k scans)_                  |
+| **Total Eval Cost**                                           | **$0.001958**                        | **$0.000972**                                        |
+
+_On completed receipts (excluding guard/schema rejections), line-item accuracy was **46/46** on dev and **27/27** on held-out._
 
 #### What Failed & Why
 
-| Receipt              | Failure                                                         | Root Cause                                                                                                                                                                                              | Fix / Takeaway                                                                                                                                                                |
-| -------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **`rec_14`** (Run 1) | `total` returned `31.45` instead of `34.60` (items: 11/11 PASS) | On an 11-item Spanish supermarket receipt with coupons and 10% IVA, the model summed the line items (pre-tax subtotal) instead of reading the final printed tax-inclusive total.                        | Updated `EXTRACTION_PROMPT` in `src/services/vision.service.ts` to forbid summing line items and added a field-level `description` on `total` in `receiptResponseJsonSchema`. |
-| **`rec_14`** (Run 2) | HTTP `422` (`Receipt line items exceed total`)                  | After the prompt/schema update, the integer-cent math guard rejected the parsed JSON because the extracted item sum exceeded `total` (likely a missed negative sign on a coupon or misread item price). | Kept the guard in place—failing loudly with `422` is preferable to saving silently corrupted totals.                                                                          |
-| **`rec_04`** (Run 1) | `AbortError` after `59.7s`                                      | Primary `gemini-3.5-flash-lite` returned three transient `503`s; fallback `gemini-3.5-flash` hit the 15s timeout three times, pulling composite accuracy to `90.7%` and avg latency to `8.4s`.          | Recovered automatically on attempt 2 in Run 2 (`5.4s`, 100%). Highlights the need to tune fallback timeouts alongside retries.                                                |
+| Set / Receipt            | Failure                                                         | Root Cause                                                                                                                                                | Fix / Takeaway                                                                                                                            |
+| ------------------------ | --------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| **Dev `rec_14`** (Run 1) | `total` returned `31.45` instead of `34.60` (items: 11/11 PASS) | On an 11-item Spanish receipt with coupons and 10% IVA, the model summed line items (pre-tax subtotal) instead of reading the printed grand total.        | Updated `EXTRACTION_PROMPT` to forbid summing line items and added a field-level `description` on `total` in `receiptResponseJsonSchema`. |
+| **Dev `rec_14`** (Run 2) | HTTP `422` (`Receipt line items exceed total`)                  | After the prompt update, the integer-cent math guard rejected the output because extracted item sum exceeded `total`.                                     | Kept the guard active—failing loudly with `422` prevents storing corrupted totals.                                                        |
+| **Dev `rec_04`** (Run 1) | `AbortError` after `59.7s`                                      | Three transient `503`s on `gemini-3.5-flash-lite` followed by three 15s timeouts on fallback `gemini-3.5-flash`.                                          | Recovered on attempt 2 in Run 2 (`5.4s`).                                                                                                 |
+| **Held-out `ho_02`**     | `Model output failed receipt schema validation`                 | Rejected by Zod `receiptSchema.safeParse` after Gemini returned output on a grocery receipt with a negative loyalty discount and positive bottle deposit. | Left frozen and un-tuned. Schema validation caught the bad payload cleanly instead of propagating invalid data.                           |
 
 ---
 

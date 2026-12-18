@@ -1,0 +1,141 @@
+{
+  "timestamp": "2026-12-18T14:06:41.463Z",
+  "totalReceipts": 7,
+  "compositeAccuracyPct": 85.7,
+  "merchantAccuracyPct": 85.7,
+  "exactTotalAccuracyPct": 85.7,
+  "lineItemAccuracyPct": 84.4,
+  "lineItemsMatched": "27/32",
+  "avgLatencyMs": 8187,
+  "avgInputTokens": 1202,
+  "avgOutputTokens": 162,
+  "avgCostUsd": 0.000139,
+  "totalCostUsd": 0.000972,
+  "results": [
+    {
+      "id": "ho_01",
+      "description": "Café receipt with subtotal, 18% tip, and grand total",
+      "passedSchema": true,
+      "merchantMatch": true,
+      "totalMatch": true,
+      "itemsMatched": 3,
+      "itemsExpected": 3,
+      "compositeScore": 100,
+      "latencyMs": 2050,
+      "inputTokens": 1202,
+      "outputTokens": 118,
+      "estCostUsd": 0.000126
+    },
+    {
+      "id": "ho_02",
+      "description": "Grocery receipt with loyalty discount and bottle deposit",
+      "passedSchema": false,
+      "merchantMatch": false,
+      "totalMatch": false,
+      "itemsMatched": 0,
+      "itemsExpected": 5,
+      "compositeScore": 0,
+      "latencyMs": 4766,
+      "inputTokens": 1202,
+      "outputTokens": 196,
+      "estCostUsd": 0.000149,
+      "expected": {
+        "merchant": "Meadowbrook Market",
+        "items": [
+          {
+            "name": "Sourdough Boule",
+            "price": 6.49
+          },
+          {
+            "name": "Greek Yogurt 32oz",
+            "price": 5.99
+          },
+          {
+            "name": "Sparkling Water 12pk",
+            "price": 7.49
+          },
+          {
+            "name": "Member Savings",
+            "price": -2
+          },
+          {
+            "name": "Bottle Deposit",
+            "price": 0.6
+          }
+        ],
+        "total": 18.57
+      },
+      "error": "Model output failed receipt schema validation"
+    },
+    {
+      "id": "ho_03",
+      "description": "UK pharmacy receipt with 20% VAT already included",
+      "passedSchema": true,
+      "merchantMatch": true,
+      "totalMatch": true,
+      "itemsMatched": 3,
+      "itemsExpected": 3,
+      "compositeScore": 100,
+      "latencyMs": 1860,
+      "inputTokens": 1202,
+      "outputTokens": 80,
+      "estCostUsd": 0.000114
+    },
+    {
+      "id": "ho_04",
+      "description": "German bakery receipt with 7% MwSt added at bottom",
+      "passedSchema": true,
+      "merchantMatch": true,
+      "totalMatch": true,
+      "itemsMatched": 3,
+      "itemsExpected": 3,
+      "compositeScore": 100,
+      "latencyMs": 13514,
+      "inputTokens": 1202,
+      "outputTokens": 129,
+      "estCostUsd": 0.000129
+    },
+    {
+      "id": "ho_05",
+      "description": "Hardware store receipt with two negative promo lines and tax",
+      "passedSchema": true,
+      "merchantMatch": true,
+      "totalMatch": true,
+      "itemsMatched": 6,
+      "itemsExpected": 6,
+      "compositeScore": 100,
+      "latencyMs": 14642,
+      "inputTokens": 1202,
+      "outputTokens": 196,
+      "estCostUsd": 0.000149
+    },
+    {
+      "id": "ho_06",
+      "description": "Indian diner receipt with CGST/SGST and service charge",
+      "passedSchema": true,
+      "merchantMatch": true,
+      "totalMatch": true,
+      "itemsMatched": 4,
+      "itemsExpected": 4,
+      "compositeScore": 100,
+      "latencyMs": 10239,
+      "inputTokens": 1202,
+      "outputTokens": 155,
+      "estCostUsd": 0.000137
+    },
+    {
+      "id": "ho_07",
+      "description": "Long 8-item French bistro/market receipt with coupon and TVA",
+      "passedSchema": true,
+      "merchantMatch": true,
+      "totalMatch": true,
+      "itemsMatched": 8,
+      "itemsExpected": 8,
+      "compositeScore": 100,
+      "latencyMs": 10238,
+      "inputTokens": 1202,
+      "outputTokens": 258,
+      "estCostUsd": 0.000168
+    }
+  ]
+}

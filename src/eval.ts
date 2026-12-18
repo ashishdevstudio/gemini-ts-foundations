@@ -87,11 +87,23 @@ function scoreReceipt(expected: Receipt, actual: Receipt) {
 }
 
 async function runEvaluation() {
-  const baseDir = path.resolve("test-data/receipts");
+  const isHeldOut = process.argv.includes("--held-out");
+  const datasetLabel = isHeldOut ? "held-out" : "dev";
+  const baseDir = path.resolve(
+    isHeldOut ? "test-data/held-out" : "test-data/receipts",
+  );
+  const reportPath = path.resolve(
+    isHeldOut
+      ? "test-data/eval-held-out-report.json"
+      : "test-data/eval-report.json",
+  );
+
   const rawDataset = await readFile(path.join(baseDir, "dataset.json"), "utf8");
   const cases = JSON.parse(rawDataset) as EvalCase[];
 
-  console.log(`Running extraction benchmark on ${cases.length} receipts...\n`);
+  console.log(
+    `Running extraction benchmark on ${cases.length} ${datasetLabel} receipts...\n`,
+  );
 
   const results: CaseResult[] = [];
 
@@ -138,6 +150,12 @@ async function runEvaluation() {
       );
     } catch (error) {
       const latencyMs = Math.round(performance.now() - start);
+      const afterUsage = getSessionUsageStats();
+      const inputTokens = afterUsage.promptTokens - beforeUsage.promptTokens;
+      const outputTokens = afterUsage.outputTokens - beforeUsage.outputTokens;
+      const estCostUsd = Number(
+        (afterUsage.estimatedCostUsd - beforeUsage.estimatedCostUsd).toFixed(6),
+      );
       const message = error instanceof Error ? error.message : String(error);
 
       results.push({
@@ -150,6 +168,9 @@ async function runEvaluation() {
         itemsExpected: testCase.expected.items.length,
         compositeScore: 0,
         latencyMs,
+        ...(inputTokens > 0 || outputTokens > 0
+          ? { inputTokens, outputTokens, estCostUsd }
+          : {}),
         expected: testCase.expected,
         error: message,
       });
@@ -217,8 +238,8 @@ async function runEvaluation() {
   );
   console.log(`Avg Cost / Scan:      $${summary.avgCostUsd.toFixed(6)}`);
   console.log(`Total Eval Cost:      $${summary.totalCostUsd.toFixed(6)}`);
+  console.log(`\n=== BENCHMARK SUMMARY (${datasetLabel.toUpperCase()}) ===`);
 
-  const reportPath = path.resolve("test-data/eval-report.json");
   await writeFile(reportPath, JSON.stringify(summary, null, 2), "utf8");
   console.log(`\nSaved detailed report to ${reportPath}`);
 }
