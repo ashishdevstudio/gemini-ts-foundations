@@ -3,6 +3,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import type { Receipt } from "./schemas/receipt.schemas";
 import type { EvalCase } from "./seed-eval-receipts";
+import { getSessionUsageStats } from "./lib/gemini-client";
 import { extractReceipt } from "./services/vision.service";
 
 interface CaseResult {
@@ -15,6 +16,9 @@ interface CaseResult {
   itemsExpected: number;
   compositeScore: number;
   latencyMs: number;
+  inputTokens?: number;
+  outputTokens?: number;
+  estCostUsd?: number;
   expected?: Receipt;
   actual?: Receipt;
   error?: string;
@@ -94,6 +98,7 @@ async function runEvaluation() {
   for (const testCase of cases) {
     const imageBuffer = await readFile(path.join(baseDir, testCase.imageFile));
     const imageBase64 = imageBuffer.toString("base64");
+    const beforeUsage = getSessionUsageStats();
     const start = performance.now();
 
     try {
@@ -102,6 +107,12 @@ async function runEvaluation() {
         mimeType: testCase.mimeType,
       });
       const latencyMs = Math.round(performance.now() - start);
+      const afterUsage = getSessionUsageStats();
+      const inputTokens = afterUsage.promptTokens - beforeUsage.promptTokens;
+      const outputTokens = afterUsage.outputTokens - beforeUsage.outputTokens;
+      const estCostUsd = Number(
+        (afterUsage.estimatedCostUsd - beforeUsage.estimatedCostUsd).toFixed(6),
+      );
       const scored = scoreReceipt(testCase.expected, actual);
 
       results.push({
@@ -110,6 +121,9 @@ async function runEvaluation() {
         passedSchema: true,
         ...scored,
         latencyMs,
+        inputTokens,
+        outputTokens,
+        estCostUsd,
         ...(scored.compositeScore < 100
           ? { expected: testCase.expected, actual }
           : {}),
@@ -120,7 +134,7 @@ async function runEvaluation() {
           scored.merchantMatch ? "PASS" : "FAIL"
         } | Total: ${scored.totalMatch ? "PASS" : "FAIL"} | Items: ${
           scored.itemsMatched
-        }/${scored.itemsExpected} (${latencyMs}ms)`,
+        }/${scored.itemsExpected} | $${estCostUsd.toFixed(6)} (${latencyMs}ms)`,
       );
     } catch (error) {
       const latencyMs = Math.round(performance.now() - start);
@@ -151,8 +165,28 @@ async function runEvaluation() {
     (results.filter((r) => r.totalMatch).length / Math.max(count, 1)) * 100;
   const merchantRate =
     (results.filter((r) => r.merchantMatch).length / Math.max(count, 1)) * 100;
+
+  const totalItemsMatched = results.reduce((sum, r) => sum + r.itemsMatched, 0);
+  const totalItemsExpected = results.reduce(
+    (sum, r) => sum + r.itemsExpected,
+    0,
+  );
+  const lineItemRate =
+    totalItemsExpected === 0
+      ? 100
+      : (totalItemsMatched / totalItemsExpected) * 100;
+
   const avgLatency =
     results.reduce((sum, r) => sum + r.latencyMs, 0) / Math.max(count, 1);
+
+  const metered = results.filter((r) => r.estCostUsd !== undefined);
+  const sessionTotals = getSessionUsageStats();
+  const avgCostUsd =
+    metered.length === 0 ? 0 : sessionTotals.estimatedCostUsd / metered.length;
+  const avgInputTokens =
+    metered.length === 0 ? 0 : sessionTotals.promptTokens / metered.length;
+  const avgOutputTokens =
+    metered.length === 0 ? 0 : sessionTotals.outputTokens / metered.length;
 
   const summary = {
     timestamp: new Date().toISOString(),
@@ -160,7 +194,13 @@ async function runEvaluation() {
     compositeAccuracyPct: Number(avgScore.toFixed(1)),
     merchantAccuracyPct: Number(merchantRate.toFixed(1)),
     exactTotalAccuracyPct: Number(exactTotalRate.toFixed(1)),
+    lineItemAccuracyPct: Number(lineItemRate.toFixed(1)),
+    lineItemsMatched: `${totalItemsMatched}/${totalItemsExpected}`,
     avgLatencyMs: Math.round(avgLatency),
+    avgInputTokens: Math.round(avgInputTokens),
+    avgOutputTokens: Math.round(avgOutputTokens),
+    avgCostUsd: Number(avgCostUsd.toFixed(6)),
+    totalCostUsd: sessionTotals.estimatedCostUsd,
     results,
   };
 
@@ -168,7 +208,15 @@ async function runEvaluation() {
   console.log(`Composite Accuracy:   ${summary.compositeAccuracyPct}%`);
   console.log(`Merchant Accuracy:    ${summary.merchantAccuracyPct}%`);
   console.log(`Exact Total Accuracy: ${summary.exactTotalAccuracyPct}%`);
+  console.log(
+    `Line-Item Accuracy:   ${summary.lineItemAccuracyPct}% (${summary.lineItemsMatched})`,
+  );
   console.log(`Average Latency:      ${summary.avgLatencyMs}ms`);
+  console.log(
+    `Avg Tokens (in/out):  ${summary.avgInputTokens} / ${summary.avgOutputTokens}`,
+  );
+  console.log(`Avg Cost / Scan:      $${summary.avgCostUsd.toFixed(6)}`);
+  console.log(`Total Eval Cost:      $${summary.totalCostUsd.toFixed(6)}`);
 
   const reportPath = path.resolve("test-data/eval-report.json");
   await writeFile(reportPath, JSON.stringify(summary, null, 2), "utf8");

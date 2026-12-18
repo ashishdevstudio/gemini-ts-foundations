@@ -38,29 +38,27 @@ A modular TypeScript backend built with **Hono** and the **Google Gemini API** t
 
 ## Benchmarks
 
-### 1. Extraction Accuracy Benchmark (`src/eval.ts`)
+### Vision Extraction (`src/eval.ts` — 15-receipt dev set)
 
-Evaluated across **15 receipt archetypes** (synthetic renders plus hard real-world cases including multi-item grocery, tax + gratuity dining, negative coupon discounts, fuel, hardware, non-English, and repair invoices):
+> **Note:** These 15 receipts are a **dev / regression set** (`n = 15`; each receipt swings the score by ~6.7 percentage points) used to tune prompts and verify guardrails—not a frozen held-out generalization score.
 
-| Metric                   | Score        | Notes                                                          |
-| :----------------------- | :----------- | :------------------------------------------------------------- |
-| **Composite Accuracy**   | **100.0%**   | Weighted score (40% exact total, 30% merchant, 30% line items) |
-| **Merchant Accuracy**    | **100.0%**   | Strips store numbers, cashier IDs, and address noise           |
-| **Exact Total Accuracy** | **100.0%**   | Integer-cent match (`Math.round(actual * 100)`)                |
-| **Average Latency**      | **2,827 ms** | End-to-end Vision extraction + Zod schema validation           |
+| Metric                    | Result            | Notes                                                                                                                            |
+| ------------------------- | ----------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| **Composite Accuracy**    | **93.3%**         | Weighted: 40% total, 30% merchant, 30% line items (14/15 passed)                                                                 |
+| **Merchant Accuracy**     | **93.3%**         | 14/15 passed                                                                                                                     |
+| **Exact Total Accuracy**  | **93.3%**         | 14/15 passed                                                                                                                     |
+| **Line-Item Accuracy**    | **80.7% (46/57)** | 46/46 on the 14 completed receipts; `rec_14` (11 items) was rejected by the 422 math guard                                       |
+| **Average Latency**       | **2,364 ms**      | Includes retries on transient 503s                                                                                               |
+| **Avg Cost / Scan**       | **~$0.000131**    | ~$0.13 per 1,000 scans (`$0.001958` total across all 15 API calls; script prints `$0.000140` when dividing by 14 non-error rows) |
+| **Avg Tokens (in / out)** | **~1,202 / 144**  | Primary model: `gemini-3.5-flash-lite`                                                                                           |
 
-### 2. RAG Evaluation Benchmark (`src/eval-rag.ts`)
+#### What Failed & Why
 
-Evaluated across **8 questions** (6 answerable + 2 unanswerable refusal tests) against the 15-receipt ground-truth index:
-
-| Metric                | Score         | Notes                                                                  |
-| :-------------------- | :------------ | :--------------------------------------------------------------------- |
-| **Overall Pass Rate** | **100.0%**    | 8 / 8 questions passed                                                 |
-| **Retrieval Recall**  | **100.0%**    | Expected receipt ID landed in top-_k_ for all answerable questions     |
-| **Citation Accuracy** | **100.0%**    | Cited expected `[rec_XX]` IDs and avoided citations on refusals        |
-| **Refusal Accuracy**  | **100.0%**    | Cleanly declined unanswerable queries without hallucinating            |
-| **Average Latency**   | **1,706 ms**  | Query embedding + grounded answer generation (`gemini-3.5-flash-lite`) |
-| **Avg Cost / Query**  | **~$0.00003** | ~$0.000242 total across all 8 benchmark queries (zero retries)         |
+| Receipt              | Failure                                                         | Root Cause                                                                                                                                                                                              | Fix / Takeaway                                                                                                                                                                |
+| -------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **`rec_14`** (Run 1) | `total` returned `31.45` instead of `34.60` (items: 11/11 PASS) | On an 11-item Spanish supermarket receipt with coupons and 10% IVA, the model summed the line items (pre-tax subtotal) instead of reading the final printed tax-inclusive total.                        | Updated `EXTRACTION_PROMPT` in `src/services/vision.service.ts` to forbid summing line items and added a field-level `description` on `total` in `receiptResponseJsonSchema`. |
+| **`rec_14`** (Run 2) | HTTP `422` (`Receipt line items exceed total`)                  | After the prompt/schema update, the integer-cent math guard rejected the parsed JSON because the extracted item sum exceeded `total` (likely a missed negative sign on a coupon or misread item price). | Kept the guard in place—failing loudly with `422` is preferable to saving silently corrupted totals.                                                                          |
+| **`rec_04`** (Run 1) | `AbortError` after `59.7s`                                      | Primary `gemini-3.5-flash-lite` returned three transient `503`s; fallback `gemini-3.5-flash` hit the 15s timeout three times, pulling composite accuracy to `90.7%` and avg latency to `8.4s`.          | Recovered automatically on attempt 2 in Run 2 (`5.4s`, 100%). Highlights the need to tune fallback timeouts alongside retries.                                                |
 
 ---
 

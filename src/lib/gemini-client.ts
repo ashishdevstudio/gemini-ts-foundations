@@ -14,7 +14,6 @@ const MODEL_PRICING_PER_1M: Record<string, { input: number; output: number }> =
   {
     "gemini-3.5-flash": { input: 0.15, output: 0.6 },
     "gemini-2.5-flash-lite": { input: 0.075, output: 0.3 },
-    "gemini-3.5-flash": { input: 0.15, output: 0.6 },
     "gemini-3.5-flash-lite": { input: 0.075, output: 0.3 },
     "text-embedding-004": { input: 0.005, output: 0 },
     "gemini-embedding-001": { input: 0.005, output: 0 },

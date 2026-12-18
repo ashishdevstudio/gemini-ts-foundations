@@ -1,10 +1,16 @@
 {
-  "timestamp": "2026-12-16T14:35:09.305Z",
+  "timestamp": "2026-12-18T13:42:55.945Z",
   "totalReceipts": 15,
-  "compositeAccuracyPct": 90.7,
+  "compositeAccuracyPct": 93.3,
   "merchantAccuracyPct": 93.3,
-  "exactTotalAccuracyPct": 86.7,
-  "avgLatencyMs": 7817,
+  "exactTotalAccuracyPct": 93.3,
+  "lineItemAccuracyPct": 80.7,
+  "lineItemsMatched": "46/57",
+  "avgLatencyMs": 2364,
+  "avgInputTokens": 1288,
+  "avgOutputTokens": 144,
+  "avgCostUsd": 0.00014,
+  "totalCostUsd": 0.001958,
   "results": [
     {
       "id": "rec_01",
@@ -15,37 +21,24 @@
       "itemsMatched": 3,
       "itemsExpected": 3,
       "compositeScore": 100,
-      "latencyMs": 10911
+      "latencyMs": 2217,
+      "inputTokens": 1205,
+      "outputTokens": 121,
+      "estCostUsd": 0.000127
     },
     {
       "id": "rec_02",
       "description": "Coffee shop with tax and tip",
-      "passedSchema": false,
-      "merchantMatch": false,
-      "totalMatch": false,
-      "itemsMatched": 0,
+      "passedSchema": true,
+      "merchantMatch": true,
+      "totalMatch": true,
+      "itemsMatched": 3,
       "itemsExpected": 3,
-      "compositeScore": 0,
-      "latencyMs": 30590,
-      "expected": {
-        "merchant": "Blue Bottle Coffee",
-        "items": [
-          {
-            "name": "Gibraltar Coffee",
-            "price": 4.5
-          },
-          {
-            "name": "Almond Croissant",
-            "price": 5.25
-          },
-          {
-            "name": "Matcha Latte",
-            "price": 6
-          }
-        ],
-        "total": 19.11
-      },
-      "error": "{\"error\":{\"code\":503,\"message\":\"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\"status\":\"UNAVAILABLE\"}}"
+      "compositeScore": 100,
+      "latencyMs": 2086,
+      "inputTokens": 1202,
+      "outputTokens": 118,
+      "estCostUsd": 0.000126
     },
     {
       "id": "rec_03",
@@ -56,7 +49,10 @@
       "itemsMatched": 5,
       "itemsExpected": 5,
       "compositeScore": 100,
-      "latencyMs": 2433
+      "latencyMs": 4356,
+      "inputTokens": 1202,
+      "outputTokens": 177,
+      "estCostUsd": 0.000143
     },
     {
       "id": "rec_04",
@@ -67,7 +63,10 @@
       "itemsMatched": 3,
       "itemsExpected": 3,
       "compositeScore": 100,
-      "latencyMs": 2592
+      "latencyMs": 5411,
+      "inputTokens": 1202,
+      "outputTokens": 134,
+      "estCostUsd": 0.00013
     },
     {
       "id": "rec_05",
@@ -78,7 +77,10 @@
       "itemsMatched": 4,
       "itemsExpected": 4,
       "compositeScore": 100,
-      "latencyMs": 1914
+      "latencyMs": 1896,
+      "inputTokens": 1202,
+      "outputTokens": 151,
+      "estCostUsd": 0.000135
     },
     {
       "id": "rec_06",
@@ -89,7 +91,10 @@
       "itemsMatched": 2,
       "itemsExpected": 2,
       "compositeScore": 100,
-      "latencyMs": 13419
+      "latencyMs": 1272,
+      "inputTokens": 1202,
+      "outputTokens": 65,
+      "estCostUsd": 0.00011
     },
     {
       "id": "rec_07",
@@ -100,7 +105,10 @@
       "itemsMatched": 3,
       "itemsExpected": 3,
       "compositeScore": 100,
-      "latencyMs": 11486
+      "latencyMs": 1908,
+      "inputTokens": 1202,
+      "outputTokens": 118,
+      "estCostUsd": 0.000126
     },
     {
       "id": "rec_08",
@@ -111,7 +119,10 @@
       "itemsMatched": 2,
       "itemsExpected": 2,
       "compositeScore": 100,
-      "latencyMs": 2303
+      "latencyMs": 1718,
+      "inputTokens": 1202,
+      "outputTokens": 91,
+      "estCostUsd": 0.000117
     },
     {
       "id": "rec_09",
@@ -122,7 +133,10 @@
       "itemsMatched": 3,
       "itemsExpected": 3,
       "compositeScore": 100,
-      "latencyMs": 1936
+      "latencyMs": 1477,
+      "inputTokens": 1202,
+      "outputTokens": 131,
+      "estCostUsd": 0.000129
     },
     {
       "id": "rec_10",
@@ -133,7 +147,10 @@
       "itemsMatched": 2,
       "itemsExpected": 2,
       "compositeScore": 100,
-      "latencyMs": 2007
+      "latencyMs": 2201,
+      "inputTokens": 1202,
+      "outputTokens": 90,
+      "estCostUsd": 0.000117
     },
     {
       "id": "rec_11",
@@ -144,7 +161,10 @@
       "itemsMatched": 1,
       "itemsExpected": 1,
       "compositeScore": 100,
-      "latencyMs": 2240
+      "latencyMs": 1191,
+      "inputTokens": 1202,
+      "outputTokens": 41,
+      "estCostUsd": 0.000102
     },
     {
       "id": "rec_12",
@@ -155,7 +175,10 @@
       "itemsMatched": 3,
       "itemsExpected": 3,
       "compositeScore": 100,
-      "latencyMs": 10030
+      "latencyMs": 1613,
+      "inputTokens": 1202,
+      "outputTokens": 128,
+      "estCostUsd": 0.000129
     },
     {
       "id": "rec_13",
@@ -166,18 +189,21 @@
       "itemsMatched": 7,
       "itemsExpected": 7,
       "compositeScore": 100,
-      "latencyMs": 2261
+      "latencyMs": 2559,
+      "inputTokens": 1202,
+      "outputTokens": 226,
+      "estCostUsd": 0.000158
     },
     {
       "id": "rec_14",
       "description": "Hard: long 11-item Spanish supermarket receipt with coupons",
-      "passedSchema": true,
-      "merchantMatch": true,
+      "passedSchema": false,
+      "merchantMatch": false,
       "totalMatch": false,
-      "itemsMatched": 11,
+      "itemsMatched": 0,
       "itemsExpected": 11,
-      "compositeScore": 60,
-      "latencyMs": 3382,
+      "compositeScore": 0,
+      "latencyMs": 2104,
       "expected": {
         "merchant": "Supermercado El Sol",
         "items": [
@@ -228,56 +254,7 @@
         ],
         "total": 34.6
       },
-      "actual": {
-        "merchant": "SUPERMERCADO EL SOL #42",
-        "items": [
-          {
-            "name": "Pan de Trigo 400g",
-            "price": 1.85
-          },
-          {
-            "name": "Leche Entera 1L",
-            "price": 2.4
-          },
-          {
-            "name": "Café Molido 500g",
-            "price": 4.6
-          },
-          {
-            "name": "Aceite de Oliva 1L",
-            "price": 8.5
-          },
-          {
-            "name": "Arroz Integral 1kg",
-            "price": 1.95
-          },
-          {
-            "name": "Queso Manchego",
-            "price": 6.4
-          },
-          {
-            "name": "Manzanas Rojas 1kg",
-            "price": 2.3
-          },
-          {
-            "name": "Plátanos de Canarias",
-            "price": 1.75
-          },
-          {
-            "name": "Descuento Promo",
-            "price": -1.5
-          },
-          {
-            "name": "Detergente Líquido",
-            "price": 5.2
-          },
-          {
-            "name": "Cupón Ahorro",
-            "price": -2
-          }
-        ],
-        "total": 31.45
-      }
+      "error": "Receipt line items exceed total"
     },
     {
       "id": "rec_15",
@@ -288,7 +265,10 @@
       "itemsMatched": 5,
       "itemsExpected": 5,
       "compositeScore": 100,
-      "latencyMs": 19750
+      "latencyMs": 3444,
+      "inputTokens": 1202,
+      "outputTokens": 177,
+      "estCostUsd": 0.000143
     }
   ]
 }
