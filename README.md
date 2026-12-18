@@ -4,6 +4,12 @@ A modular TypeScript backend built with **Hono** and the **Google Gemini API** t
 
 > **Companion iOS Client:** [ReceiptScanner-iOS](https://github.com/ashishdevstudio/ReceiptScanner-iOS) (SwiftUI, `@Observable` MVVM, `URLSession.bytes` SSE streaming, Swift Testing)
 
+## Demo
+
+<p align="center">
+  <img src="docs/demo.gif" alt="AI Receipt Tracker iOS Demo" width="320" />
+</p>
+
 ---
 
 ## Core Capabilities
