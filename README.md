@@ -46,18 +46,18 @@ Both sets are evaluated with the same prompt, schema, and `gemini-3.5-flash-lite
 - **Held-out set (`n = 7`, `test-data/held-out`):** Frozen, unseen synthetic receipts run **once without re-tuning prompts afterward**, testing generalization across tips, split taxes (CGST/SGST, MwSt, TVA, VAT), bottle deposits, and multi-coupon layouts. Each receipt shifts the score by ~14.3 percentage points.
 - **Real vs. synthetic note:** All 22 benchmark receipts (15 dev + 7 held-out) are synthetic renders generated via `qlmanage`—crisp typography and flat lighting, without crumpled paper, glare, or camera skew. Real-world phone photos will likely score lower.
 
-| Metric                                                        | Dev Set (`n = 15`)                   | Held-Out Set (`n = 7`, frozen)                       |
-| ------------------------------------------------------------- | ------------------------------------ | ---------------------------------------------------- |
-| **Composite Accuracy** _(40% total, 30% merchant, 30% items)_ | **93.3%** (14/15)                    | **85.7%** (6/7)                                      |
-| **Merchant Accuracy**                                         | **93.3%** (14/15)                    | **85.7%** (6/7)                                      |
-| **Exact Total Accuracy**                                      | **93.3%** (14/15)                    | **85.7%** (6/7)                                      |
-| **Line-Item Accuracy**                                        | **80.7%** (46/57)                    | **84.4%** (27/32)                                    |
-| **Average Latency**                                           | **2,364 ms**                         | **8,187 ms** _(incl. 503 retries & ~10s API spikes)_ |
-| **Avg Tokens (in / out)**                                     | **~1,202 / 144**                     | **1,202 / 162**                                      |
-| **Avg Cost / Scan**                                           | **~$0.000131** _(~$0.13 / 1k scans)_ | **$0.000139** _(~$0.14 / 1k scans)_                  |
-| **Total Eval Cost**                                           | **$0.001958**                        | **$0.000972**                                        |
+| Metric                                                                                               | Dev Set (`n = 15`)                   | Held-Out Set (`n = 7`, frozen)                       |
+| ---------------------------------------------------------------------------------------------------- | ------------------------------------ | ---------------------------------------------------- |
+| **Composite Accuracy** _(mean per-receipt score: 40% total, 30% merchant, 30% receipt's item ratio)_ | **93.3%** (14/15)                    | **85.7%** (6/7)                                      |
+| **Merchant Accuracy**                                                                                | **93.3%** (14/15)                    | **85.7%** (6/7)                                      |
+| **Exact Total Accuracy**                                                                             | **93.3%** (14/15)                    | **85.7%** (6/7)                                      |
+| **Line-Item Accuracy** _(micro-average across all items)_                                            | **80.7%** (46/57)                    | **84.4%** (27/32)                                    |
+| **Average Latency**                                                                                  | **2,364 ms**                         | **8,187 ms** _(incl. 503 retries & ~10s API spikes)_ |
+| **Avg Tokens (in / out)**                                                                            | **~1,202 / 144**                     | **1,202 / 162**                                      |
+| **Avg Cost / Scan**                                                                                  | **~$0.000131** _(~$0.13 / 1k scans)_ | **$0.000139** _(~$0.14 / 1k scans)_                  |
+| **Total Eval Cost**                                                                                  | **$0.001958**                        | **$0.000972**                                        |
 
-_On completed receipts (excluding guard/schema rejections), line-item accuracy was **46/46** on dev and **27/27** on held-out._
+_Composite Accuracy averages each receipt equally (macro), so `rec_14` (11 items) and `ho_02` (5 items) each count as 1 receipt, while Line-Item Accuracy pools all items together (micro). On completed receipts (excluding guard/schema rejections), line-item accuracy was **46/46** on dev and **27/27** on held-out._
 
 #### What Failed & Why
 
@@ -67,6 +67,8 @@ _On completed receipts (excluding guard/schema rejections), line-item accuracy w
 | **Dev `rec_14`** (Run 2) | HTTP `422` (`Receipt line items exceed total`)                  | After the prompt update, the integer-cent math guard rejected the output because extracted item sum exceeded `total`.                                     | Kept the guard active—failing loudly with `422` prevents storing corrupted totals.                                                        |
 | **Dev `rec_04`** (Run 1) | `AbortError` after `59.7s`                                      | Three transient `503`s on `gemini-3.5-flash-lite` followed by three 15s timeouts on fallback `gemini-3.5-flash`.                                          | Recovered on attempt 2 in Run 2 (`5.4s`).                                                                                                 |
 | **Held-out `ho_02`**     | `Model output failed receipt schema validation`                 | Rejected by Zod `receiptSchema.safeParse` after Gemini returned output on a grocery receipt with a negative loyalty discount and positive bottle deposit. | Left frozen and un-tuned. Schema validation caught the bad payload cleanly instead of propagating invalid data.                           |
+
+_Note: Composite Accuracy averages each receipt equally (macro), so `rec_14` (11 items) and `ho_02` (5 items) each count as 1 receipt, while Line-Item Accuracy pools all items together (micro)._
 
 ---
 
